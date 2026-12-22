@@ -11,6 +11,8 @@ foreach ((array) $list as $s) { if ((string) $s['id'] === $id) { $story = $s; br
 if ($list === null) { http_response_code(503); header('Retry-After: 300'); echo $page; exit; }
 if ($story === null) { http_response_code(404); echo $page; exit; }
 
+// An edited built-in story keeps its own address.
+if (isset($story['page']) && preg_match('/^[\w-]+\.html$/', (string) $story['page'])) { header('Location: /' . $story['page'], true, 301); exit; }
 $url = MB_SITE . '/story.php?id=' . $id;
 $title = (string) $story['title'];
 $about = mb_summary($story);

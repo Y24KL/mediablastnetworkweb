@@ -14,7 +14,7 @@ export async function startDb({ before = '', port = 5400 + Math.floor(Math.rando
   pg('pg_ctl', ['-D', `${dir}/d`, '-l', `${dir}/log`, '-o', `-p ${port} -k ${dir} -c listen_addresses=127.0.0.1 -c fsync=off`, '-w', 'start']);
   const sql = (text) => execFileSync('psql', ['-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAt'], { input: text, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
   sql(readFileSync(path.join(here, 'stub.sql'), 'utf8')); if (before) sql(before); if (run) sql(setup());
-  const url = `http://127.0.0.1:${port + 1000}`; writeFileSync(`${dir}/c`, `db-uri = "postgres://authenticator@127.0.0.1:${port}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${port + 1000}\nserver-host = "127.0.0.1"\n`);
+  const url = `http://127.0.0.1:${port + 3000}`; writeFileSync(`${dir}/c`, `db-uri = "postgres://authenticator@127.0.0.1:${port}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${port + 3000}\nserver-host = "127.0.0.1"\n`);
   const rest = spawn(REST, [`${dir}/c`], { stdio: 'ignore' });
   for (let i = 0; i < 100; i++) { try { const r = await fetch(url); if (r.ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 60)); }
   const call = async (token, p, { method = 'GET', body, headers = {} } = {}) => { const r = await fetch(`${url}/${p}`, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json', Prefer: 'return=representation', 'User-Agent': 'Mozilla/5.0', ...headers }, body: body && JSON.stringify(body) }), t = await r.text(); return { status: r.status, body: t ? JSON.parse(t) : null }; };

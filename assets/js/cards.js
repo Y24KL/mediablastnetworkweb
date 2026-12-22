@@ -1,5 +1,5 @@
 import { $, el, safeUrl, youTubeId, plainDate } from './dom.js';
-import { storyUrl, isSponsored } from './content.js';
+import { storyUrl, isSponsored, realNews, savedPage } from './content.js';
 import { summaryOf } from './prose.js';
 
 // Testimonies of Praise is watched in its own app.
@@ -16,6 +16,12 @@ export function storyCard(n) {
       el('p', { class: 'story-meta' }, isSponsored(n) ? el('span', { class: 'sponsored', text: 'Sponsored' }) : `${categoryOf(n)}, `, plainDate(n.publishedAt)),
       el('h3', {}, el('a', { href: storyUrl(n), text: n.title })),
       el('p', { text: summaryOf(n) })));
+}
+
+/** Cards built into the page joined by the saved stories, newest first. A saved copy replaces its built-in card. */
+export function joinStories(cards, c, keep = () => true) {
+  const built = cards.filter((n) => !savedPage(c, $('h3 a', n).getAttribute('href'))).map((node) => ({ node, at: +new Date(node.dataset.at) || 0, more: '' }));
+  return [...realNews(c).filter(keep).map((n) => ({ node: storyCard(n), at: +new Date(n.publishedAt) || 0, more: n.body })), ...built].sort((a, b) => b.at - a.at);
 }
 
 export function programmeCard(p) {

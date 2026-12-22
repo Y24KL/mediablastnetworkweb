@@ -47,6 +47,22 @@ test('live settings, an episode and news reach the public page', T, async () => 
   await add.locator('[name=title]').fill('Brand new special'); await add.locator('[name=videoId], [name=video]').first().fill('https://youtu.be/H6VifLSFz00'); await add.locator('[type=submit]').click(); await page.waitForTimeout(700);
   const s = (await db.rpc('site')).body; assert.equal(s.episodes[0]?.title, 'Brand new special');
 });
+test('a story built into the site can be edited, taken off and put back, and the website follows', T, async () => {
+  const at = 'pvc-collection-deadline-31-december-2026.html', site = async (u) => (await k.open(u, { config: { SUPABASE_URL: U } })).page;
+  const { page } = await signIn(); await page.waitForURL(/dashboard/); await page.evaluate(() => { location.hash = 'news'; });
+  const rows = page.locator('[data-module=news] details.row'); await rows.nth(3).waitFor(); assert.equal(await rows.count(), 4);
+  const row = rows.filter({ hasText: 'PVC' }); await row.locator('summary').click(); assert.match(await row.locator('[name=body]').inputValue(), /^If you registered[\s\S]*## Sources/); assert.equal(await row.locator('[name=category]').inputValue(), 'Nigeria');
+  await row.locator('[name=title]').fill('PVC dates, edited'); await row.locator('[name=body]').fill('New words.\n\n## New heading\nMore'); await row.locator('[type=submit]').click(); await seen(page, 'Saved.');
+  await row.locator('[name=author]').fill('Ada'); await row.locator('[type=submit]').click(); await page.waitForTimeout(500); assert.equal(db.sql("select count(*) from site_items where data ->> 'page' is not null"), '1'); assert.equal(db.sql("select count(*) from site_items where data ? 'added'"), '0');
+  let p = await site(at); await p.locator('h1', { hasText: 'PVC dates, edited' }).waitFor(); assert.match(await p.textContent('#story-body'), /^New words\.New headingMore$/); assert.match(await p.textContent('#story-meta'), /22 December 2026\. By Ada/); assert.ok(await p.locator('#story-share').isVisible()); assert.equal(await p.locator('script[data-story]').count(), 1);
+  p = await site('nigeria-news.html'); await seen(p, 'PVC dates, edited'); assert.equal(await p.locator(`.story-card a[href="${at}"]`).count(), 1); assert.equal(await p.locator('.story-card').count(), 2);
+  await page.reload(); await rows.nth(3).waitFor(); assert.equal(await rows.count(), 4); const again = rows.filter({ hasText: 'PVC dates, edited' }); await again.locator('summary').click(); assert.ok(await again.locator('.tag').isHidden());
+  await again.locator('button', { hasText: 'Take off' }).click(); await page.locator('dialog button', { hasText: 'Take it off' }).click(); await seen(page, 'Taken off the website.');
+  p = await site(at); await p.locator('h1', { hasText: 'no longer available' }).waitFor(); assert.ok(await p.locator('#story-share').isHidden()); for (const u of ['news.html', 'index.html']) { p = await site(u); await p.waitForTimeout(400); assert.equal(await p.locator(`.story-card a[href="${at}"]`).count(), 0, u); }
+  await again.locator('button', { hasText: 'Put back' }).click(); await seen(page, 'Back on the website.'); p = await site(at); await p.locator('h1', { hasText: 'PVC dates, edited' }).waitFor();
+  const other = page.locator('[data-module=news] .adder'); await other.locator('summary').click(); await other.locator('[name=title]').fill('A brand new story'); await other.locator('[name=body]').fill('Words'); await other.locator('[type=submit]').click(); await seen(page, 'Published.'); assert.equal(await rows.count(), 5); assert.match(await rows.first().textContent(), /A brand new story/);
+  await page.setViewportSize({ width: 1300, height: 1000 }); if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
+});
 test('comments can be hidden and shown', T, async () => {
   await db.rpc('post_comment', { p_name: 'Tunde', p_body: 'Good evening', p_visitor: 'v' }); const { page } = await signIn(); await page.waitForURL(/dashboard/); await page.evaluate(() => { location.hash = 'comments'; });
   await page.selectOption('#comment-list select', 'Shown'); await seen(page, 'Good evening'); await page.locator('.said button', { hasText: 'Hide' }).first().click(); await page.waitForTimeout(500); assert.equal((await db.rpc('read_comments')).body.comments.length, 0);

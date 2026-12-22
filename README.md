@@ -16,7 +16,7 @@ npm test
 | Where | What |
 |---|---|
 | `src/pages`, `src/partials` | Page sources |
-| `src/stories` | News stories built into the site as pages of their own |
+| `src/stories` | News stories built into the site as pages of their own. An edit made in the Business Centre replaces them |
 | `story.php`, `stories-sitemap.php` | Stories from the Business Centre, written out by the server for search engines. PHP runs on cPanel only |
 | `assets/css/site.css`, `assets/js/` | Public styles and scripts |
 | `admin/`, `js/admin/`, `assets/css/admin.css` | Business Centre |

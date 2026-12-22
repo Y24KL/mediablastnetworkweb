@@ -28,7 +28,7 @@ function mb_stories() {
     $old = is_file($keep) ? json_decode((string) file_get_contents($keep), true) : null;
     return is_array($old) ? $old : null;
   }
-  $out = array_values(array_filter((array) ($d['news'] ?? array()), function ($s) { return !empty($s['title']) && !empty($s['body']) && isset($s['id'], $s['publishedAt']); }));
+  $out = array_values(array_filter((array) ($d['news'] ?? array()), function ($s) { return empty($s['hidden']) && !empty($s['title']) && !empty($s['body']) && isset($s['id'], $s['publishedAt']); }));
   @file_put_contents($keep, json_encode($out), LOCK_EX);
   return $out;
 }
