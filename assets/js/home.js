@@ -19,9 +19,9 @@ if (!calm.matches) {
   if (lines) animate($$('.ln > span', h1), { transform: ['translateY(105%)', 'translateY(0%)'] }, { duration: 1, ease: EASE, delay: stagger(0.09, { startDelay: 0.25 }) });
 }
 
-// Footage loads after everything else, and never on data saver or reduced motion.
+// Footage loads after everything else, and never on phones, data saver or reduced motion.
 const v = $('#hero-video'), pause = $('#hero-pause');
-const lean = calm.matches || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
+const lean = calm.matches || matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
 if (!lean) {
   const begin = () => setTimeout(() => {
     v.src = v.dataset.src;

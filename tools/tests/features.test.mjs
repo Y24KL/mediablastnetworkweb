@@ -18,8 +18,8 @@ test('desktop menu opens by click and keyboard, and Escape returns focus', T, as
 });
 test('phone menu opens, blocks the page behind it and closes', T, async () => {
   const { page } = await k.open('index.html', { width: 390, height: 844, hasTouch: true });
-  await page.click('.burger'); await page.waitForTimeout(700); assert.ok(await page.locator('#nav >> text=Contact').isVisible()); assert.ok(await page.evaluate(() => document.querySelector('main').inert));
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400); assert.ok(!(await page.locator('#nav').isVisible())); assert.ok(!(await page.evaluate(() => document.querySelector('main').inert)));
+  await page.click('.burger'); await page.locator('#nav >> text=Contact').waitFor({ state: 'visible' }); assert.ok(await page.evaluate(() => document.querySelector('main').inert));
+  await page.keyboard.press('Escape'); await page.locator('#nav').waitFor({ state: 'hidden' }); assert.ok(!(await page.evaluate(() => document.querySelector('main').inert)));
 });
 test('forms explain mistakes, send, and keep answers when sending fails', T, async () => {
   const { page, sent } = await k.open('technology.html?service=Website#quote', { config: {} }), f = page.locator('form[data-enquiry]');
