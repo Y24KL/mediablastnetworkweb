@@ -1,7 +1,7 @@
 import { $, $$, safeUrl } from './dom.js';
 import { networkContent, realNews, realTagline, realProgrammes } from './content.js';
 import { storyCard, programmeCard } from './cards.js';
-import { animate, calm, stagger, EASE } from './motion.js';
+import { animate, calm, stagger, settle, EASE, OUT } from './motion.js';
 
 const pic = $('#hero-pic'), h1 = $('.hero h1');
 
@@ -14,7 +14,7 @@ if (!calm.matches) {
   const end = getComputedStyle(pic).clipPath;
   const th = Math.min(h * 0.5, 190), tw = th * 0.62, x = w * 0.52, y = (h - th) / 2;
   const tri = `polygon(${x}px ${y}px, ${x + tw}px ${y + th / 2}px, ${x + tw}px ${y + th / 2}px, ${x}px ${y + th}px)`;
-  animate(pic, { clipPath: [tri, tri, end] }, { duration: 1.35, times: [0, 0.18, 1], ease: EASE }).then(() => { pic.style.clipPath = ''; });
+  settle(animate(pic, { clipPath: [tri, tri, end] }, { duration: 1.35, times: [0, 0.18, 1], ease: EASE }), pic, 'clip-path');
   animate(pic.querySelector('picture'), { transform: ['scale(1.12)', 'scale(1)'] }, { duration: 1.8, ease: EASE });
   if (lines) animate($$('.ln > span', h1), { transform: ['translateY(105%)', 'translateY(0%)'] }, { duration: 1, ease: EASE, delay: stagger(0.09, { startDelay: 0.25 }) });
 }
@@ -48,7 +48,7 @@ function cut(i) {
   to.classList.add('is-next');
   const a = down ? 'polygon(100% 0%, 100% 0%, 100% 100%, 130% 100%)' : 'polygon(0% 0%, 0% 0%, -30% 100%, 0% 100%)';
   const b = down ? 'polygon(-30% 0%, 100% 0%, 100% 100%, 0% 100%)' : 'polygon(0% 0%, 130% 0%, 100% 100%, 0% 100%)';
-  busy = animate(to, { clipPath: [a, b] }, { duration: 0.6, ease: EASE });
+  busy = animate(to, { clipPath: [a, b] }, { duration: 0.34, ease: OUT });
   busy.then(() => { if (on !== i) return; shots.forEach((s, n) => { s.classList.toggle('is-on', n === i); s.classList.remove('is-next'); s.style.clipPath = ''; }); from.classList.remove('is-on'); if (shots[on] !== to) to.classList.remove('is-next'); });
 }
 keys.forEach((k, i) => { k.addEventListener('pointerenter', () => cut(i)); k.addEventListener('focusin', () => cut(i)); });
@@ -64,5 +64,5 @@ networkContent().then((c) => {
   const progs = realProgrammes(c);
   if (progs.length) $('#programmes').replaceChildren(...progs.slice(0, 4).map(programmeCard));
   const news = realNews(c);
-  if (news.length) { $('#home-stories').replaceChildren(...news.slice(0, 3).map(storyCard)); $('#home-news').hidden = false; $('#nw-h').style.clipPath = ''; }
+  if (news.length) { $('#home-stories').replaceChildren(...news.slice(0, 3).map(storyCard)); $('#home-news').hidden = false; }
 });

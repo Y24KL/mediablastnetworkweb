@@ -30,7 +30,11 @@ function wire(form) {
     return ok;
   };
   const fields = $$('input:not([type=hidden]):not([name=_gotcha]), select, textarea', form);
-  fields.forEach((f) => f.addEventListener('blur', () => { if (f.value || f.getAttribute('aria-invalid') === 'true') check(f); }));
+  fields.forEach((f) => {
+    f.addEventListener('blur', () => { if (f.value && f.getAttribute('aria-invalid') !== 'true') check(f); });
+    // Clear a mistake while typing. Clearing it on blur moved the send button from under the pointer and lost the click.
+    f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true' && f.checkValidity()) check(f); });
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

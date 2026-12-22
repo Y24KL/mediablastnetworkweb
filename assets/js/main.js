@@ -1,6 +1,6 @@
 import { $, $$, el, safeUrl } from './dom.js';
 import { networkContent } from './content.js';
-import { startMotion, animate, calm, EASE } from './motion.js';
+import { startMotion, animate, calm, settle, OUT } from './motion.js';
 import { startForms } from './forms.js';
 import { startAds } from './ads.js';
 
@@ -17,7 +17,9 @@ function header() {
     if ($('[aria-current]', li)) li.classList.add('is-here');
     const btn = $('button', li);
     let hoverOpened = 0;
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      // Keyboard use is instant; only pointer use animates.
+      nav.toggleAttribute('data-instant', e.detail === 0);
       // On touch-and-mouse devices a hover opens first; do not let the click undo it.
       if (performance.now() - hoverOpened < 400) return;
       const open = btn.getAttribute('aria-expanded') !== 'true';
@@ -25,7 +27,7 @@ function header() {
       setSub(li, open);
     });
     let timer;
-    li.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(timer); closeSubs(li); if (btn.getAttribute('aria-expanded') !== 'true') hoverOpened = performance.now(); setSub(li, true); } });
+    li.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(timer); nav.removeAttribute('data-instant'); closeSubs(li); if (btn.getAttribute('aria-expanded') !== 'true') hoverOpened = performance.now(); setSub(li, true); } });
     li.addEventListener('pointerleave', (e) => { if (wide.matches && e.pointerType === 'mouse') timer = setTimeout(() => setSub(li, false), 180); });
     li.addEventListener('focusout', (e) => { if (wide.matches && e.relatedTarget && !li.contains(e.relatedTarget)) setSub(li, false); });
   }
@@ -36,7 +38,7 @@ function header() {
     nav.classList.toggle('is-open', open);
     document.body.toggleAttribute('data-lock', open);
     for (const n of [$('main'), $('.foot')]) n.inert = open;
-    if (open && !calm.matches) animate($$(':scope > ul > li, :scope > .btn', nav), { opacity: [0, 1], transform: ['translateX(36px)', 'translateX(0px)'] }, { duration: 0.5, ease: EASE, delay: (i) => 0.12 + i * 0.045 }).then(() => $$(':scope > ul > li, :scope > .btn', nav).forEach((n) => n.removeAttribute('style')));
+    if (open && !calm.matches) animate($$(':scope > ul > li, :scope > .btn', nav), { opacity: [0, 1], transform: ['translateX(20px)', 'translateX(0px)'] }, { duration: 0.3, ease: OUT, delay: (i) => 0.06 + i * 0.03 }).then(() => $$(':scope > ul > li, :scope > .btn', nav).forEach((n) => n.removeAttribute('style')));
   };
   burger.addEventListener('click', () => toggle(burger.getAttribute('aria-expanded') !== 'true'));
   wide.addEventListener('change', () => { toggle(false); closeSubs(); });
@@ -63,11 +65,14 @@ function player() {
     if (!calm.matches) {
       const r = b.getBoundingClientRect(), t = box.getBoundingClientRect();
       const dx = r.left + r.width / 2 - (t.left + t.width / 2), dy = r.top + r.height / 2 - (t.top + t.height / 2);
-      animate(box, { transform: [`translate(${dx}px, ${dy}px) scale(${Math.max(0.25, r.width / t.width)})`, 'translate(0px, 0px) scale(1)'], opacity: [0.3, 1] }, { duration: 0.5, ease: EASE }).then(() => { box.style.transform = ''; });
+      settle(animate(box, { transform: [`translate(${dx}px, ${dy}px) scale(${Math.max(0.25, r.width / t.width)})`, 'translate(0px, 0px) scale(1)'], opacity: [0.3, 1] }, { duration: 0.36, ease: OUT }), box, 'transform', 'opacity');
     }
   });
   box.addEventListener('close', () => { frame.replaceChildren(); document.body.removeAttribute('data-lock'); });
-  box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-close]')) box.close(); });
+  box.addEventListener('click', (e) => { if (e.target !== box && !e.target.closest('[data-close]')) return;
+    if (calm.matches || e.detail === 0) { box.close(); return; }
+    animate(box, { opacity: [1, 0], transform: ['scale(1)', 'scale(.97)'] }, { duration: 0.15, ease: OUT }).then(() => { box.close(); requestAnimationFrame(() => { box.style.removeProperty('opacity'); box.style.removeProperty('transform'); }); });
+  });
 }
 
 function tabs() {
@@ -79,7 +84,7 @@ function tabs() {
       list.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
       panels.forEach((p, n) => p.classList.toggle('is-on', n === i));
       if (focus) { list[i].focus({ preventScroll: true }); list[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-      if (was !== i && !calm.matches) animate(panels[i], { opacity: [0, 1], transform: [`translateX(${i > was ? 28 : -28}px)`, 'translateX(0px)'] }, { duration: 0.45, ease: EASE });
+      if (was !== i && !focus && !calm.matches) animate(panels[i], { opacity: [0, 1], transform: [`translateY(${i > was ? 10 : -10}px)`, 'translateY(0px)'] }, { duration: 0.22, ease: OUT });
     };
     list.forEach((t, i) => {
       t.addEventListener('click', () => pick(i));
@@ -90,18 +95,6 @@ function tabs() {
       });
     });
     pick(0);
-  }
-}
-
-function folds() {
-  if (calm.matches) return;
-  for (const d of $$('.folds details')) {
-    const body = $(':scope > div', d);
-    $('summary', d).addEventListener('click', (e) => {
-      e.preventDefault();
-      if (d.open) animate(body, { height: [body.offsetHeight + 'px', '0px'] }, { duration: 0.3, ease: EASE }).then(() => { d.open = false; body.style.height = ''; });
-      else { d.open = true; animate(body, { height: ['0px', body.offsetHeight + 'px'] }, { duration: 0.45, ease: EASE }).then(() => { body.style.height = ''; }); }
-    });
   }
 }
 
@@ -119,6 +112,6 @@ function applyLive(c) {
 }
 
 $$('[data-year]').forEach((n) => { n.textContent = new Date().getFullYear(); });
-header(); player(); tabs(); folds(); startForms(); startAds();
+header(); player(); tabs(); startForms(); startAds();
 startMotion();
 networkContent().then(applyLive);
