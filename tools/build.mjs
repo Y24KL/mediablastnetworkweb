@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enquiryForm } from './forms.mjs';
 import * as lists from './lists.mjs';
+import { blocks } from '../assets/js/prose.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -36,6 +37,12 @@ const data = {
   portfolio: await json('data/portfolio.json'),
   episodes: await json('data/episodes.json'),
 };
+data.stories = [];
+for (const f of (await readdir(path.join(root, 'src/stories'))).filter((x) => x.endsWith('.md'))) {
+  const raw = await read('src/stories/' + f), m = raw.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
+  data.stories.push({ ...JSON.parse(m[1]), file: f.replace('.md', '.html'), body: raw.slice(m[0].length) });
+}
+data.stories.sort((a, b) => b.published.localeCompare(a.published) || a.file.localeCompare(b.file));
 const sizesOf = {};
 for (const f of await readdir(path.join(root, 'assets/img'))) {
   const m = f.match(/^(.+)-(\d+)\.webp$/);
@@ -78,19 +85,29 @@ async function emit(file, content) {
   if (check) { console.error('Out of date: ' + file); stale++; } else { await writeFile(p, content); console.log('wrote ' + file); }
 }
 
+// A written story, as a page of its own.
+const line = (r) => r.map((x) => (x.href ? `<a href="${esc(x.href)}"${/^http/.test(x.href) ? ' rel="noopener"' : ''}>${esc(x.text)}</a>` : esc(x.text))).join('');
+const prose = (body) => blocks(body).map((b) => (b.items ? `<ul>${b.items.map((i) => `<li>${line(i)}</li>`).join('')}</ul>` : `<${b.tag}>${line(b.runs)}</${b.tag}>`)).join('\n');
+const SECTION = { Nigeria: 'nigeria-news.html', World: 'world-news.html', Ministry: 'ministry-news.html' };
+const storyPage = (s) => `<article class="story"><header class="wrap-text"><a class="link" href="${SECTION[s.category]}">${s.category} news</a><h1>${esc(s.title)}</h1><p class="story-meta"><time datetime="${s.published}">${lists.storyDay(s.published)}</time>. By ${esc(s.author)}</p></header>
+${s.image ? `<div class="wrap story-pic">{{img:${s.image}|${s.alt}|(min-width: 1200px) 1100px, 100vw|eager}}</div>` : ''}<div class="wrap-text prose">${prose(s.body)}
+<h2>Sources</h2><ul>${s.sources.map(([t, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div></article>
+<section class="band tint"><div class="wrap"><h2>More stories</h2><div class="stories">{{list:stories||3|${s.file}}}</div></div></section>`;
+
 const map = [];
-for (const file of pages) {
-  const raw = await read('src/pages/' + file);
-  const m = raw.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
-  const meta = JSON.parse(m[1]);
+const all = [...await Promise.all(pages.map(async (file) => { const raw = await read('src/pages/' + file), m = raw.match(/^<!--meta\s*([\s\S]*?)-->\s*/); return { file, meta: JSON.parse(m[1]), body: raw.slice(m[0].length).trim() }; })),
+  ...data.stories.map((s) => ({ file: s.file, body: storyPage(s), story: s, meta: { title: s.title, description: s.summary, parent: [`${s.category} news`, SECTION[s.category]] } }))];
+for (const { file, meta, body, story } of all) {
   const url = file === 'index.html' ? SITE + '/' : `${SITE}/${file}`;
-  if (!meta.noindex) map.push(url);
+  if (!meta.noindex) map.push([url, story && (story.updated || story.published)]);
+  const share = story?.image ? `${SITE}/assets/img/${story.image}-${Math.max(...sizesOf[story.image])}.webp` : SITE + '/assets/img/og.jpg';
   const ld = [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'Mediablast Network', url: SITE + '/', logo: SITE + '/assets/img/icon-512.png', telephone: '+2348021432016', sameAs: ['https://www.youtube.com/@mediablastnetwork', 'https://x.com/mediablastnet', 'https://kingschat.online/user/mediablastnetwork', 'https://www.instagram.com/mediablastnetwork'] }];
-  if (file !== 'index.html' && !meta.noindex) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: meta.nav || meta.title, item: url }] });
+  if (file !== 'index.html' && !meta.noindex) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, ...(meta.parent ? [{ '@type': 'ListItem', position: 2, name: meta.parent[0], item: `${SITE}/${meta.parent[1]}` }] : []), { '@type': 'ListItem', position: meta.parent ? 3 : 2, name: meta.nav || meta.title, item: url }] });
   if (meta.service) ld.push({ '@context': 'https://schema.org', '@type': 'Service', name: meta.service, provider: { '@type': 'Organization', name: 'Mediablast Network' }, url, description: meta.description });
+  if (story) ld.push({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: story.title, description: story.summary, datePublished: story.published, dateModified: story.updated || story.published, articleSection: story.category, image: [share], mainEntityOfPage: url, author: { '@type': 'Organization', name: story.author, url: SITE + '/about.html' }, publisher: { '@type': 'Organization', name: 'Mediablast Network', logo: { '@type': 'ImageObject', url: SITE + '/assets/img/icon-512.png' } } });
   let html = layout
     .replace('{{header}}', () => header).replace('{{footer}}', () => footer)
-    .replace('{{content}}', () => raw.slice(m[0].length).trim())
+    .replace('{{content}}', () => body)
     .replace('{{scripts}}', () => (meta.scripts || []).map((s) => `<script type="module" src="assets/js/${s}.js"></script>`).join('\n'))
     .replace('{{jsonld}}', () => ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n'))
     .replace('{{robots}}', meta.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`)
@@ -98,7 +115,8 @@ for (const file of pages) {
     .replaceAll('{{title}}', esc(file === 'index.html' ? meta.title : meta.title + ' | Mediablast Network'))
     .replaceAll('{{description}}', esc(meta.description))
     .replaceAll('{{url}}', url)
-    .replaceAll('{{ogimage}}', SITE + '/assets/img/og.jpg')
+    .replaceAll('{{ogimage}}', share)
+    .replaceAll('{{ogtype}}', story ? 'article' : 'website')
     .replaceAll('{{page}}', file.replace('.html', ''))
     .replaceAll('{{head}}', meta.head || 'light');
   html = await expand(html);
@@ -107,8 +125,8 @@ for (const file of pages) {
   if (/\{\{/.test(html)) throw new Error(`${file}: unexpanded ${html.match(/\{\{[^}]*\}?\}?/)[0]}`);
   await emit(file, html);
 }
-await emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-await emit('robots.txt', `User-agent: *\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+await emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map(([u, at]) => `  <url><loc>${u}</loc>${at ? `<lastmod>${at}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+await emit('robots.txt', `User-agent: *\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/stories-sitemap.php\n`);
 // The admin pages show this script, ready to copy, until the database is set up.
 await emit('admin/setup.txt', await read('supabase/setup.sql'));
 if (stale) process.exit(1);

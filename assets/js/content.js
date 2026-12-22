@@ -15,8 +15,6 @@ export const realNews = (c) => (c?.news || []).filter((n) => n?.title && n.body)
 export const realTagline = (c) => c?.hero?.tagline || '';
 export const realEpisodes = (c) => (c?.episodes || []).filter((g) => g?.title && (g.videoId || g.driveFileId));
 export const realProgrammes = (c) => (c?.programs || []).filter((p) => p?.title);
-export const storyUrl = (n) => {
-  const slug = String(n.title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
-  return `article.html?id=${encodeURIComponent(n.id)}&title=${slug}`;
-};
+// On the main address the server writes the story into the page (story.php), so search engines and link previews can read it.
+export const storyUrl = (n) => `${/(^|\.)mediablastnetwork\.com$/.test(location.hostname) ? 'story.php' : 'article.html'}?id=${encodeURIComponent(n.id)}`;
 export const isSponsored = (n) => /^sponsored$/i.test((n.category || '').trim());
