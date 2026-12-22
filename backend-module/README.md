@@ -9,12 +9,12 @@ Adds enquiries, clients, projects, bookings, sponsorship, campaigns, portfolio, 
 | Routes, permissions, validation, payment rules | `npm test`, 13 tests, in-memory store |
 | SQL migrations | Run twice on a local Postgres 16, including on tables like the live project's, whose rows were kept. Anonymous access to every business table is refused |
 | Business Centre screens | Driven in a browser against a local copy of the API with this module mounted |
-| Supabase connection | Against a stand-in only. The live project has no business tables yet |
+| Supabase connection | Against a stand-in only. The live project has all 14 business tables, closed to the public key (checked 22 December 2026), but the service has not been run against them |
 | Paystack | Against a stand-in only. No test key was available |
 
 ## Switch it on
 
-1. **Database.** In the Supabase project `fuiwasujyhmdrccattvz`, run `migrations/001_business.sql` in the SQL editor. Leave `002_stream_viewing.sql` for step 7.
+1. **Database (done 22 December 2026).** In the Supabase project `fuiwasujyhmdrccattvz`, run `migrations/001_business.sql` in the SQL editor. Leave `002_stream_viewing.sql` for step 7.
 2. **API code.** In `mediablastspecialsweb`, copy `index.js`, `schema.js`, `store.js` and `payments.js` into `backend/business/`, then run `git apply integration.patch` from the repository root.
 3. **Server settings** on Render:
 
