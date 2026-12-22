@@ -63,6 +63,6 @@ networkContent().then((c) => {
   if (safeUrl(hero.ctaLink)) cta.href = safeUrl(hero.ctaLink);
   const progs = realProgrammes(c);
   if (progs.length) $('#programmes').replaceChildren(...progs.slice(0, 4).map(programmeCard));
-  const news = realNews(c);
-  if (news.length) { $('#home-stories').replaceChildren(...news.slice(0, 3).map(storyCard)); $('#home-news').hidden = false; }
+  const box = $('#home-stories'), news = realNews(c);
+  if (news.length) box.replaceChildren(...[...news.map((n) => [+new Date(n.publishedAt), storyCard(n)]), ...[...box.children].map((n) => [+new Date(n.dataset.at), n])].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, n]) => n));
 });

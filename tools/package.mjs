@@ -7,7 +7,7 @@ import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.join(root, 'dist'), site = path.join(out, 'site');
 run('node', ['tools/build.mjs', '--check'], { cwd: root, stdio: 'inherit' });
 rmSync(out, { recursive: true, force: true }); mkdirSync(site, { recursive: true });
-const files = run('git', ['ls-files', '-z', '--', ':(glob)*.html', 'robots.txt', 'sitemap.xml', 'admin', 'assets', 'js', 'data'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+const files = run('git', ['ls-files', '-z', '--', ':(glob)*.html', ':(glob)*.php', 'robots.txt', 'sitemap.xml', 'admin', 'assets', 'js', 'data'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
 for (const f of files) cpSync(path.join(root, f), path.join(site, f));
 // cPanel servers show 404.shtml for missing pages.
 copyFileSync(path.join(root, '404.html'), path.join(site, '404.shtml'));

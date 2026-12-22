@@ -18,5 +18,14 @@ export const work = (c) => c.portfolio.filter((p) => p.publish).map((p, i) => `<
 // Every episode on the channel. Pictures are ours, so nothing loads from YouTube until someone presses play.
 const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-');
 const GROUPS = ['Mediablast Specials', 'Testimonies of Praise', 'Broadcasts', 'Music', 'Weddings and events', 'Healing and testimonies', 'Features', 'Shorts'];
-export const episodes = (c) => `<div class="vid-grid eps" id="eps">${c.episodes.map((e) => `<article class="vid" data-group="${slug(e.group)}"><button class="vid-btn" type="button" data-youtube="${e.id}" data-title="${c.esc(e.title)}"><span class="vid-pic">${c.img('ep-' + e.id, '', '(min-width: 900px) 30vw, (min-width: 600px) 45vw, 100vw')}${play}</span><span class="vid-title">${c.esc(e.title)}</span></button><p class="vid-kind">${c.esc(e.group)}${e.length ? `, ${e.length}` : ''}</p></article>`).join('')}</div>`;
+const APP = 'https://testimoniesofpraiseapp.com/#/download', APP_GROUP = 'Testimonies of Praise'; // watched in its own app
+export const episodes = (c) => `<div class="vid-grid eps" id="eps">${c.episodes.map((e) => {
+  const app = e.group === APP_GROUP, inner = `<span class="vid-pic">${c.img('ep-' + e.id, '', '(min-width: 900px) 30vw, (min-width: 600px) 45vw, 100vw')}${app ? '' : play}</span><span class="vid-title">${c.esc(e.title)}</span>`;
+  return `<article class="vid" data-group="${slug(e.group)}" data-video="${e.id}">${app ? `<a class="vid-btn" href="${APP}" target="_blank" rel="noopener">${inner}</a>` : `<button class="vid-btn" type="button" data-youtube="${e.id}" data-title="${c.esc(e.title)}">${inner}</button>`}<p class="vid-kind">${app ? 'Watch in the app' : c.esc(e.group)}${e.length ? `, ${e.length}` : ''}</p></article>`;
+}).join('')}</div>`;
 export const episodeFilters = (c) => `<button type="button" aria-pressed="true" data-filter="all">Everything</button>${GROUPS.filter((g) => c.episodes.some((e) => e.group === g)).map((g) => `<button type="button" aria-pressed="false" data-filter="${slug(g)}">${g}</button>`).join('')}`;
+
+// Stories written in src/stories. The first argument picks a section, the second a limit.
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' });
+export const storyDay = day;
+export const stories = (c, a = '') => { const [section, n, not] = a.split('|'); return c.stories.filter((s) => (!section || s.category === section) && s.file !== not).slice(0, +n || 99).map((s) => `<article class="story-card" data-at="${s.published}">${s.image ? `<div class="pic">${c.img(s.image, '', '(min-width: 900px) 60vw, 100vw')}</div>` : ''}<div><p class="story-meta">${s.category}, ${day(s.published)}</p><h3><a href="${s.file}">${c.esc(s.title)}</a></h3><p>${c.esc(s.summary)}</p></div></article>`).join(''); };

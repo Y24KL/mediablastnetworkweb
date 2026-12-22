@@ -8,6 +8,8 @@ The public address is `https://mediablastnetwork.com`, on cPanel (Namecheap). Th
 
 **Database, once.** Open `/admin/login.html` on the site and follow the steps shown there: make a login in Supabase, copy the setup script, run it in the SQL editor. The steps disappear when it has worked. Run the script again after an update to `supabase/setup.sql`; it never deletes records.
 
+**Google, once.** In [Search Console](https://search.google.com/search-console) add `mediablastnetwork.com`, then under Sitemaps submit `sitemap.xml` and `stories-sitemap.php`. After publishing an important story, paste its address into URL inspection and press Request indexing.
+
 The domain needs a valid certificate (cPanel, SSL/TLS Status, AutoSSL).
 
 ## Before publishing

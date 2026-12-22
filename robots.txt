@@ -2,3 +2,4 @@ User-agent: *
 Disallow: /admin/
 
 Sitemap: https://mediablastnetwork.com/sitemap.xml
+Sitemap: https://mediablastnetwork.com/stories-sitemap.php

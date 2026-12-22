@@ -106,10 +106,28 @@ test('newsletter sign-up works', T, async () => {
   await until(page.locator('form[data-newsletter] .form-status'), /signed up/); assert.ok(sent.some((x) => x.email === 'test@example.com') && sent.some((x) => x.p_email === 'test@example.com'));
 });
 test('news lists, searches and shows stories as text, never as markup', T, async () => {
-  const { page } = await k.open('news.html'); assert.equal(await page.locator('.story-card').count(), 2);
+  const { page } = await k.open('news.html'), built = await page.evaluate(async () => (await (await fetch('news.html')).text()).split('class="story-card"').length - 1);
+  assert.ok(built >= 4); assert.equal(await page.locator('.story-card').count(), built + 2); assert.equal(await page.evaluate(() => window.__xss), undefined);
+  const n = await k.open('nigeria-news.html'); await until(n.page.locator('#blogGrid'), /Choir festival/); assert.ok((await n.page.locator('.story-meta').allTextContents()).every((t) => /^Nigeria/.test(t)));
   await page.fill('#blogSearch', 'festival'); await page.waitForTimeout(400); assert.equal(await page.locator('.story-card:visible').count(), 1);
   await page.fill('#blogSearch', 'zzzz'); await page.waitForTimeout(400); assert.ok(await page.locator('#blogGrid .empty').isVisible());
   const a = await k.open('article.html?id=902'); await a.page.waitForTimeout(400); assert.match(await a.page.textContent('#story-title'), /<img src=x/); assert.equal(await a.page.evaluate(() => window.__xss), undefined);
+});
+test('a story shows headings, lists and safe links', T, async () => {
+  const story = { id: 7, title: 'A story', category: 'World', publishedAt: '2026-12-02T09:00:00Z', body: 'One [link](https://a.test/x).\n\n## A heading\n\n- first\n- [bad](javascript:alert(1))' };
+  const { page, errors } = await k.open('article.html?id=7', { content: { news: [story] } }); await until(page.locator('#story-title'), /A story/);
+  assert.equal(await page.locator('#story-body h2').textContent(), 'A heading'); assert.equal(await page.locator('#story-body li').count(), 2); assert.deepEqual(await page.locator('#story-body a').evaluateAll((l) => l.map((a) => a.href)), ['https://a.test/x']); assert.deepEqual(errors, []);
+});
+test('Testimonies of Praise opens the app, never a player', T, async () => {
+  const { page } = await k.open('specials.html', { content: { news: [], programs: [], episodes: [{ id: 'a', title: 'New one', videoId: 'aaaaaaaaaaa', group: 'Testimonies of Praise' }] } }), app = 'https://testimoniesofpraiseapp.com/#/download';
+  assert.ok(await page.locator('#ep-app').isHidden()); await page.click('[data-filter=testimonies-of-praise]'); assert.equal(await page.locator('#ep-app a').getAttribute('href'), app);
+  const own = page.locator('#eps [data-group=testimonies-of-praise]'); assert.equal(await own.count(), 16); assert.equal(await own.locator('[data-youtube], .play').count(), 0); assert.ok((await own.locator('a').evaluateAll((l) => l.map((a) => a.href))).every((h) => h === app));
+  await page.click('[data-filter=music]'); assert.ok(await page.locator('#ep-app').isHidden());
+});
+test('the Specials film plays silently, can be paused, and waits for people who prefer less motion', T, async () => {
+  const { page } = await k.open('specials.html'), f = page.locator('.split-pic iframe'); await f.waitFor({ state: 'attached' }); assert.match(await f.getAttribute('src'), /nocookie\.com\/embed\/_7CdMO9mHe4\?.*mute=1/);
+  await page.waitForFunction(() => document.querySelector('.split-pic iframe.is-on')); await page.click('#hero-pause'); assert.equal(await page.locator('.split-pic iframe.is-on').count(), 0); assert.match(await page.getAttribute('#hero-pause', 'aria-label'), /Play/);
+  const r = await k.open('specials.html', { reducedMotion: 'reduce' }); assert.equal(await r.page.locator('iframe').count(), 0); await r.page.click('#hero-pause'); assert.equal(await r.page.locator('.split-pic iframe').count(), 1);
 });
 test('pages still work when the content service is down', T, async () => {
   for (const u of ['index.html', 'live.html', 'news.html', 'programs.html', 'specials.html', 'article.html?id=1']) { const { page, errors, context } = await k.open(u, { content: null }); assert.ok(await page.locator('h1').isVisible(), u); assert.deepEqual(errors.filter((e) => e.startsWith('page:')), [], u); await context.close(); }

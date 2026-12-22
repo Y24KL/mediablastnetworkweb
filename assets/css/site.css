@@ -231,8 +231,8 @@ dialog.player::backdrop{background:rgba(9,13,26,.86)}
 @media (max-width:760px){.prog,.prog-body{grid-template-columns:1fr;gap:var(--s2)}.prog-body{gap:.5rem}.prog .link{grid-column:1}}
 .filters{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-bottom:var(--s3)}
 .filters:empty{display:none}
-.filters button{padding:.6rem 0;border:0;background:linear-gradient(var(--indigo),var(--indigo)) 0 100%/0 3px no-repeat;font-weight:700;color:var(--slate);transition:background-size .2s var(--out),color .15s ease,transform .16s var(--out)}
-.filters button:hover,.filters button[aria-pressed=true]{color:var(--charcoal);background-size:100% 3px}
+.filters :is(button,a){text-decoration:none;padding:.6rem 0;border:0;background:linear-gradient(var(--indigo),var(--indigo)) 0 100%/0 3px no-repeat;font-weight:700;color:var(--slate);transition:background-size .2s var(--out),color .15s ease,transform .16s var(--out)}
+.filters :is(button,a):hover,.filters button[aria-pressed=true],.filters a[aria-current]{color:var(--charcoal);background-size:100% 3px}
 .page-head .filters{margin:var(--s3) 0 0}
 
 /* Technology */
@@ -567,6 +567,13 @@ blockquote.brief-line{margin-top:var(--s3);color:inherit}.brief .form-foot+.form
 body[data-lock] .hello{display:none}
 @media (max-width:900px){.hello.is-top{bottom:auto;top:.75rem}}
 .voice{color:#C3CBD8;font-weight:500}
+/* Specials: the film in the opening, and the app notice */
+.split-pic{position:relative;overflow:hidden}.split-pic[data-film] img{object-position:center 0}
+.story .prose{margin-top:var(--s3)}
+.split-pic iframe{position:absolute;max-width:none;border:0;pointer-events:none;opacity:0;transition:opacity .6s ease}.split-pic iframe.is-on{opacity:1}
+a.vid-btn{color:inherit;text-decoration:none}
+.ep-app{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3);margin-bottom:var(--s3);background:var(--midnight);color:#fff;border-left:.5rem solid var(--cyan);--soft:#C3CBD8;--btn:var(--cyan);--btn-fg:var(--midnight);--btn-hover:#45C4F3;--focus:#fff}
+.ep-app[hidden]{display:none}.ep-app h3{font-size:clamp(1.75rem,3vw,2.5rem);line-height:1}.ep-app p{margin-top:.6rem;color:var(--soft)}
 @media print{.top,.foot,.closer,[data-ad-slot]{display:none}}
 
 .receipt{max-width:44rem;padding-block:clamp(3rem,8vw,7rem) var(--s6)}.receipt h1{font-size:clamp(2.6rem,6vw,4.75rem)}.receipt .lede{margin-block:var(--s2) var(--s3)}.receipt .facts{max-width:28rem;font-variant-numeric:tabular-nums}

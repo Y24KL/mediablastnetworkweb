@@ -1,26 +1,32 @@
 import { $, el, safeUrl, plainDate } from './dom.js';
 import { networkContent, realNews, isSponsored } from './content.js';
 import { storyCard, categoryOf } from './cards.js';
+import { blocks, summaryOf } from './prose.js';
 import { scroll, animate } from './motion.js';
 const id = new URLSearchParams(location.search).get('id');
 networkContent().then((c) => {
   $('#story').setAttribute('aria-busy', 'false');
+  const ready = $('#story-body').children.length > 0; // story.php has already written it
+  if (!c && ready) return;
   const all = realNews(c), n = all.find((x) => String(x.id) === id);
+  if (!n && ready) return; // a copy kept by the browser can be a minute old
   if (!n) {
     $('#story-title').textContent = c ? 'We can’t find that story' : 'We couldn’t load this story';
-    $('#story-body').append(el('p', { text: c ? 'It may have been removed or the link may be incomplete.' : 'Check your connection and reload the page.' }), el('p', {}, el('a', { href: 'news.html', text: 'Go to all stories' })));
+    $('#story-body').replaceChildren(el('p', { text: c ? 'It may have been removed or the link may be incomplete.' : 'Check your connection and reload the page.' }), el('p', {}, el('a', { href: 'news.html', text: 'Go to all stories' })));
     return;
   }
   document.title = `${n.title} | Mediablast Network`;
   $('#story-title').textContent = n.title;
-  const meta = $('#story-meta');
+  const meta = $('#story-meta'); meta.replaceChildren();
   if (isSponsored(n)) meta.append(el('span', { class: 'sponsored', text: 'Sponsored' }), el('a', { href: 'disclosure.html', text: 'What this means' }), ' ');
   else meta.append(`${categoryOf(n)}, `);
-  meta.append(plainDate(n.publishedAt));
+  meta.append(plainDate(n.publishedAt), n.author ? `. By ${n.author}` : '');
   const src = safeUrl(n.imageUrl);
-  if (src) { $('#story-pic').append(el('img', { src, alt: '' })); $('#story-pic').hidden = false; }
-  $('#story-body').append(...String(n.body).split(/\n\s*\n/).map((p) => el('p', { text: p.trim() })));
-  document.head.append(el('script', { type: 'application/ld+json', text: JSON.stringify({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.title, datePublished: n.publishedAt, image: src ? [src] : undefined, publisher: { '@type': 'Organization', name: 'Mediablast Network' } }) }));
+  if (src) { $('#story-pic').replaceChildren(el('img', { src, alt: '' })); $('#story-pic').hidden = false; }
+  const line = (r) => r.map((x) => (x.href ? el('a', { href: safeUrl(x.href), rel: isSponsored(n) ? 'sponsored nofollow noopener' : 'noopener', text: x.text }) : x.text));
+  $('#story-body').replaceChildren(...blocks(n.body).map((b) => (b.items ? el('ul', {}, b.items.map((i) => el('li', {}, line(i)))) : el(b.tag, {}, line(b.runs)))));
+  $('meta[name=description]').content = summaryOf(n);
+  if (!$('script[data-story]')) document.head.append(el('script', { type: 'application/ld+json', text: JSON.stringify({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.title, datePublished: n.publishedAt, image: src ? [src] : undefined, publisher: { '@type': 'Organization', name: 'Mediablast Network' } }) }));
   $('#story-share').hidden = false;
   const say = (t) => { $('#share-status').textContent = t; };
   $('#share-btn').hidden = !navigator.share;
