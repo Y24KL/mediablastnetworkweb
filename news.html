@@ -1,73 +1,108 @@
 <!DOCTYPE html>
+<!-- Built from src/ by tools/build.mjs. Edit the source, not this file. -->
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>News | Mediablast Network</title>
-    <link rel="icon" type="image/png" href="image/MEDIA BLAST.png?v=2">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News and insights | Mediablast Network</title>
+<meta name="description" content="News, stories and coverage from the Mediablast Network newsroom.">
+<link rel="canonical" href="https://mediablastnetworkweb.onrender.com/news.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com; worker-src 'self' blob:; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#10172B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mediablast Network">
+<meta property="og:title" content="News and insights | Mediablast Network">
+<meta property="og:description" content="News, stories and coverage from the Mediablast Network newsroom.">
+<meta property="og:url" content="https://mediablastnetworkweb.onrender.com/news.html">
+<meta property="og:image" content="https://mediablastnetworkweb.onrender.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Mediablast Network","url":"https://mediablastnetworkweb.onrender.com/","logo":"https://mediablastnetworkweb.onrender.com/assets/img/icon-512.png","telephone":"+2348021432016","sameAs":["https://www.youtube.com/@mediablastnetwork","https://x.com/mediablastnet","https://kingschat.online/user/mediablastnetwork","https://www.instagram.com/mediablastnetwork"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mediablastnetworkweb.onrender.com/"},{"@type":"ListItem","position":2,"name":"News and insights","item":"https://mediablastnetworkweb.onrender.com/news.html"}]}</script>
+<script src="js/config.js" defer></script>
+<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/news.js"></script>
 </head>
-<body>
-
-<nav class="navbar navbar-solid">
-    <a href="index.html" class="logo-link">
-        <img src="image/MEDIA BLAST.png" alt="Mediablast Logo" class="nav-logo-img">
-    </a>
-    <button id="menu-toggle" class="menu-toggle" aria-label="Open menu">
-        <i class="fas fa-bars"></i>
-    </button>
+<body class="page-news" data-head="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+<div class="top-in">
+<a class="brand" href="index.html" aria-label="Mediablast Network, home"><img class="brand-c" src="assets/img/mark.webp" width="240" height="123" alt=""><img class="brand-w" src="assets/img/mark-white.webp" width="240" height="123" alt=""><span>Mediablast<small>Network</small></span></a>
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span class="burger-open"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></span><span class="burger-shut"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></span><span class="vh">Menu</span></button>
+<nav class="nav" id="nav" aria-label="Main">
+<ul>
+<li class="nav-home"><a data-nav href="index.html">Home</a></li>
+<li class="has-sub"><button type="button" aria-expanded="false" aria-controls="sub-watch">Watch<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button>
+<ul class="sub" id="sub-watch">
+<li><a data-nav href="live.html">Live TV<small>The broadcast, now</small></a></li>
+<li><a data-nav href="programs.html">Programmes<small>What we carry and make</small></a></li>
+<li><a data-nav href="specials.html">Mediablast Specials<small>One-off episodes</small></a></li>
+<li><a data-nav href="news.html" aria-current="page">News and insights<small>Stories and coverage</small></a></li>
+<li><a data-nav href="events.html">Events<small>Dates and past broadcasts</small></a></li>
+</ul></li>
+<li class="has-sub"><button type="button" aria-expanded="false" aria-controls="sub-media">Media &amp; Production<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button>
+<ul class="sub" id="sub-media">
+<li><a data-nav href="media-production.html">Creative and production<small>Film, photo, livestreams</small></a></li>
+<li><a data-nav href="broadcasting.html">Media and broadcasting<small>Programmes and airtime</small></a></li>
+<li><a data-nav href="work.html">Our work<small>Productions and software</small></a></li>
+</ul></li>
+<li><a data-nav href="technology.html">Technology</a></li>
+<li><a data-nav href="advertise.html">Advertise</a></li>
+<li><a data-nav href="about.html">About us</a></li>
+<li><a data-nav href="contact.html">Contact</a></li>
+</ul>
+<a class="btn btn-live" href="live.html" data-live-link><span class="tally" aria-hidden="true"></span>Watch live</a>
 </nav>
-
-<div class="menu-overlay" id="menu-overlay"></div>
-<div class="side-menu" id="side-menu">
-    <div class="menu-header">
-        <img src="image/MEDIA BLAST.png" class="menu-logo" style="width: 120px;">
-        <button class="close-btn" id="close-menu" aria-label="Close menu"><i class="fas fa-times"></i></button>
-    </div>
-    <ul class="menu-links">
-        <li style="transition-delay: 0.1s;"><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
-        <li style="transition-delay: 0.2s;"><a href="live.html"><i class="fas fa-tv"></i> Live TV</a></li>
-        <li style="transition-delay: 0.3s;"><a href="programs.html"><i class="fas fa-film"></i> Programs</a></li>
-        <li style="transition-delay: 0.4s;"><a href="specials.html"><i class="fas fa-star"></i> Specials</a></li>
-        <li style="transition-delay: 0.5s;"><a href="news.html" class="active"><i class="fas fa-newspaper"></i> News</a></li>
-        <li style="transition-delay: 0.6s;"><a href="index.html#contact"><i class="fas fa-envelope"></i> Contact</a></li>
-    </ul>
 </div>
-
-<header class="page-header">
-    <h1>Inside <span class="gradient-text">Mediablast Network</span></h1>
 </header>
 
-<section id="blog" class="blog-section">
-    <div class="container">
-        <div class="filter-controls glass">
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="blogSearch" placeholder="Search news articles...">
-            </div>
-            <div class="filter-btns" id="blogFilterBtns">
-                <button class="filter-btn active" data-filter="all">All Stories</button>
-            </div>
-        </div>
-
-        <div class="blog-grid" id="blogGrid"></div>
-    </div>
-</section>
-
-<div id="articleModal" class="modal">
-    <div class="modal-content glass">
-        <span class="close-modal" id="articleModalClose">&times;</span>
-        <div id="articleModalPreview" class="modal-video-preview"></div>
-        <span id="articleModalCategory" class="tag" style="position:static;display:inline-block;margin-bottom:10px;"></span>
-        <h2 id="articleModalTitle" class="gradient-text"></h2>
-        <div id="articleModalBody"></div>
-    </div>
+<main id="main" tabindex="-1">
+<section class="page-head"><div class="wrap head-search"><h1>News and insights</h1><form class="search" id="news-search" role="search"><label class="vh" for="blogSearch">Search stories</label><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input id="blogSearch" type="search" placeholder="Search stories" autocomplete="off"></form></div></section>
+<section class="band band-tight"><div class="wrap">
+<div class="filters" id="blogFilterBtns" role="group" aria-label="Filter stories"></div>
+<p class="vh" id="news-count" role="status" aria-live="polite"></p>
+<div id="blogGrid" class="stories" aria-busy="true"></div>
+</div></section>
+<div class="wrap" data-ad-slot="news-banner" hidden></div>
+<section class="band tint" aria-labelledby="nv"><div class="wrap"><h2 id="nv">Video reports</h2><div class="latest"><article class="vid vid-big"><button class="vid-btn" type="button" data-youtube="_7CdMO9mHe4" data-title="Pastor Bisola Adeyemi’s 50th birthday thanksgiving and banquet"><span class="vid-pic"><img src="assets/img/yt-_7CdMO9mHe4-960.webp" srcset="assets/img/yt-_7CdMO9mHe4-480.webp 480w, assets/img/yt-_7CdMO9mHe4-960.webp 960w" sizes="(min-width: 900px) 58vw, 100vw" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span><span class="vid-title">Pastor Bisola Adeyemi’s 50th birthday thanksgiving and banquet</span></button><p class="vid-kind">Event coverage</p></article><div class="latest-side"><article class="vid"><button class="vid-btn" type="button" data-youtube="JjYZ6S-Aqs0" data-title="Rev. Chris Oyakhilome arrives at the Royal Banquet"><span class="vid-pic"><img src="assets/img/yt-JjYZ6S-Aqs0-960.webp" srcset="assets/img/yt-JjYZ6S-Aqs0-480.webp 480w, assets/img/yt-JjYZ6S-Aqs0-960.webp 960w" sizes="(min-width: 900px) 18vw, 40vw" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span><span class="vid-title">Rev. Chris Oyakhilome arrives at the Royal Banquet</span></button><p class="vid-kind">Event coverage</p></article><article class="vid"><button class="vid-btn" type="button" data-youtube="4JHloNJDABM" data-title="Former President Goodluck Jonathan visits Pastor Chris"><span class="vid-pic"><img src="assets/img/yt-4JHloNJDABM-960.webp" srcset="assets/img/yt-4JHloNJDABM-480.webp 480w, assets/img/yt-4JHloNJDABM-960.webp 960w" sizes="(min-width: 900px) 18vw, 40vw" width="480" height="270" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span><span class="vid-title">Former President Goodluck Jonathan visits Pastor Chris</span></button><p class="vid-kind">News</p></article><article class="vid"><button class="vid-btn" type="button" data-youtube="G60WuYQ5AWA" data-title="Live from Benin: the arrival"><span class="vid-pic"><img src="assets/img/yt-G60WuYQ5AWA-960.webp" srcset="assets/img/yt-G60WuYQ5AWA-480.webp 480w, assets/img/yt-G60WuYQ5AWA-960.webp 960w" sizes="(min-width: 900px) 18vw, 40vw" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span><span class="vid-title">Live from Benin: the arrival</span></button><p class="vid-kind">News</p></article><article class="vid"><button class="vid-btn" type="button" data-youtube="RmijN4iiRIo" data-title="Pastor Chris gives a declaration concerning 2027, part 1"><span class="vid-pic"><img src="assets/img/yt-RmijN4iiRIo-960.webp" srcset="assets/img/yt-RmijN4iiRIo-480.webp 480w, assets/img/yt-RmijN4iiRIo-960.webp 960w" sizes="(min-width: 900px) 18vw, 40vw" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span><span class="vid-title">Pastor Chris gives a declaration concerning 2027, part 1</span></button><p class="vid-kind">Event coverage</p></article></div></div></div></section>
+<section class="closer"><div class="wrap closer-in"><h2>Know something we should cover?</h2><div><p class="lede">Tell us what happened, where and when.</p><div class="acts"><a class="btn" href="contact.html?service=Newsroom+or+story+tip">Send a story tip</a></div></div></div></section>
+</main>
+<footer class="foot">
+<div class="wrap">
+<div class="foot-top">
+<div class="foot-news">
+<h2>Get broadcast dates and new work by email</h2>
+<form class="news-form" data-newsletter action="https://formspree.io/f/meepelvp" method="POST" novalidate>
+<input type="hidden" name="_subject" value="Newsletter sign-up from the website">
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+<label class="vh" for="news-email">Email address</label>
+<input id="news-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="you@example.com" required aria-describedby="news-status">
+<button class="btn" type="submit">Sign up</button>
+<p class="form-status" id="news-status" role="status" aria-live="polite"></p>
+</form>
 </div>
+<nav class="foot-nav" aria-label="Footer">
+<div><h3>Watch</h3><ul><li><a href="live.html">Live TV</a></li><li><a href="programs.html">Programmes</a></li><li><a href="specials.html">Specials</a></li><li><a href="news.html">News</a></li><li><a href="events.html">Events</a></li></ul></div>
+<div><h3>Work with us</h3><ul><li><a href="media-production.html">Production</a></li><li><a href="broadcasting.html">Broadcasting</a></li><li><a href="technology.html">Technology</a></li><li><a href="advertise.html">Advertise</a></li><li><a href="partnerships.html">Partnerships</a></li><li><a href="work.html">Our work</a></li></ul></div>
+<div><h3>Company</h3><ul><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li><li><a href="tel:+2348021432016">+234 802 143 2016</a></li></ul></div>
+<div><h3>Follow</h3><ul data-socials><li><a data-social="youtube" href="https://youtube.com/@mediablastnetwork" target="_blank" rel="noopener">YouTube</a></li><li><a data-social="kingschat" href="https://kingschat.online/user/mediablastnetwork" target="_blank" rel="noopener">KingsChat</a></li><li><a data-social="twitter" href="https://x.com/mediablastnet" target="_blank" rel="noopener">X</a></li><li><a href="https://www.instagram.com/mediablastnetwork" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+</nav>
+</div>
+<div class="foot-end">
+<img src="assets/img/logo-white.webp" width="560" height="471" alt="Mediablast Network" loading="lazy">
+<ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="cookies.html">Cookies</a></li><li><a href="disclosure.html">Advertising disclosure</a></li></ul>
+<p>© <span data-year>2026</span> Mediablast Network. Asese, Maba, Nigeria.</p>
+<a class="to-top" href="#top">Back to top</a>
+</div>
+</div>
+</footer>
+<dialog class="player" id="player" aria-labelledby="player-title"><div class="player-bar"><h2 id="player-title"></h2><button type="button" class="icon-btn" data-close aria-label="Close video"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div><div class="player-frame" id="player-frame"></div></dialog>
 
-<script src="js/config.js"></script>
-<script src="script.js"></script>
 </body>
 </html>
