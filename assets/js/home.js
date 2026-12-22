@@ -1,6 +1,6 @@
 import { $, $$, safeUrl } from './dom.js';
-import { networkContent, realNews, realTagline, realProgrammes } from './content.js';
-import { storyCard, programmeCard } from './cards.js';
+import { networkContent, realTagline, realProgrammes } from './content.js';
+import { joinStories, programmeCard } from './cards.js';
 import { animate, calm, stagger, settle, EASE, OUT } from './motion.js';
 
 const pic = $('#hero-pic'), h1 = $('.hero h1');
@@ -63,6 +63,6 @@ networkContent().then((c) => {
   if (safeUrl(hero.ctaLink)) cta.href = safeUrl(hero.ctaLink);
   const progs = realProgrammes(c);
   if (progs.length) $('#programmes').replaceChildren(...progs.slice(0, 4).map(programmeCard));
-  const box = $('#home-stories'), news = realNews(c);
-  if (news.length) box.replaceChildren(...[...news.map((n) => [+new Date(n.publishedAt), storyCard(n)]), ...[...box.children].map((n) => [+new Date(n.dataset.at), n])].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, n]) => n));
+  const box = $('#home-stories'), stories = joinStories([...box.children], c).slice(0, 3);
+  box.replaceChildren(...stories.map((s) => s.node)); $('#home-news').hidden = !stories.length;
 });

@@ -40,7 +40,9 @@ const data = {
 data.stories = [];
 for (const f of (await readdir(path.join(root, 'src/stories'))).filter((x) => x.endsWith('.md'))) {
   const raw = await read('src/stories/' + f), m = raw.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
-  data.stories.push({ ...JSON.parse(m[1]), file: f.replace('.md', '.html'), body: raw.slice(m[0].length) });
+  data.stories.push({ ...JSON.parse(m[1]), file: f.replace('.md', '.html') });
+  const s = data.stories.at(-1); // sources are part of the words, so they can be edited with them
+  s.body = `${raw.slice(m[0].length).trim()}\n\n## Sources\n\n${s.sources.map(([t, u]) => `- [${t}](${u})`).join('\n')}`;
 }
 data.stories.sort((a, b) => b.published.localeCompare(a.published) || a.file.localeCompare(b.file));
 const sizesOf = {};
@@ -89,14 +91,15 @@ async function emit(file, content) {
 const line = (r) => r.map((x) => (x.href ? `<a href="${esc(x.href)}"${/^http/.test(x.href) ? ' rel="noopener"' : ''}>${esc(x.text)}</a>` : esc(x.text))).join('');
 const prose = (body) => blocks(body).map((b) => (b.items ? `<ul>${b.items.map((i) => `<li>${line(i)}</li>`).join('')}</ul>` : `<${b.tag}>${line(b.runs)}</${b.tag}>`)).join('\n');
 const SECTION = { Nigeria: 'nigeria-news.html', World: 'world-news.html', Ministry: 'ministry-news.html' };
-const storyPage = (s) => `<article class="story"><header class="wrap-text"><a class="link" href="${SECTION[s.category]}">${s.category} news</a><h1>${esc(s.title)}</h1><p class="story-meta"><time datetime="${s.published}">${lists.storyDay(s.published)}</time>. By ${esc(s.author)}</p></header>
-${s.image ? `<div class="wrap story-pic">{{img:${s.image}|${s.alt}|(min-width: 1200px) 1100px, 100vw|eager}}</div>` : ''}<div class="wrap-text prose">${prose(s.body)}
-<h2>Sources</h2><ul>${s.sources.map(([t, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div></article>
-<section class="band tint"><div class="wrap"><h2>More stories</h2><div class="stories">{{list:stories||3|${s.file}}}</div></div></section>`;
+const storyPage = (s) => `<div class="read-bar" id="read-bar" aria-hidden="true"></div>
+<article class="story" id="story" data-page="${s.file}"><header class="wrap-text"><a class="link" id="story-back" href="${SECTION[s.category]}">${s.category} news</a><h1 id="story-title">${esc(s.title)}</h1><p class="story-meta" id="story-meta">${s.category}, <time datetime="${s.published}">${lists.storyDay(s.published)}</time>. By ${esc(s.author)}</p></header>
+<div class="wrap story-pic" id="story-pic"${s.image ? `>{{img:${s.image}|${s.alt}|(min-width: 1200px) 1100px, 100vw|eager}}` : ' hidden>'}</div><div class="wrap-text prose" id="story-body">${prose(s.body)}</div>
+<div class="wrap-text share" id="story-share" hidden><h2>Share this story</h2><div class="acts"><button class="btn btn-line" type="button" id="share-btn">Share</button><button class="btn btn-line" type="button" id="copy-btn">Copy link</button></div><p class="form-status" id="share-status" role="status"></p></div></article>
+<section class="band tint" id="more"><div class="wrap"><h2>More stories</h2><div class="stories" id="more-stories">{{list:stories||3|${s.file}}}</div></div></section>`;
 
 const map = [];
 const all = [...await Promise.all(pages.map(async (file) => { const raw = await read('src/pages/' + file), m = raw.match(/^<!--meta\s*([\s\S]*?)-->\s*/); return { file, meta: JSON.parse(m[1]), body: raw.slice(m[0].length).trim() }; })),
-  ...data.stories.map((s) => ({ file: s.file, body: storyPage(s), story: s, meta: { title: s.title, description: s.summary, parent: [`${s.category} news`, SECTION[s.category]] } }))];
+  ...data.stories.map((s) => ({ file: s.file, body: storyPage(s), story: s, meta: { scripts: ['article'], title: s.title, description: s.summary, parent: [`${s.category} news`, SECTION[s.category]] } }))];
 for (const { file, meta, body, story } of all) {
   const url = file === 'index.html' ? SITE + '/' : `${SITE}/${file}`;
   if (!meta.noindex) map.push([url, story && (story.updated || story.published)]);
@@ -109,7 +112,7 @@ for (const { file, meta, body, story } of all) {
     .replace('{{header}}', () => header).replace('{{footer}}', () => footer)
     .replace('{{content}}', () => body)
     .replace('{{scripts}}', () => (meta.scripts || []).map((s) => `<script type="module" src="assets/js/${s}.js"></script>`).join('\n'))
-    .replace('{{jsonld}}', () => ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n'))
+    .replace('{{jsonld}}', () => ld.map((x) => `<script type="application/ld+json"${x['@type'] === 'NewsArticle' ? ' data-story' : ''}>${JSON.stringify(x)}</script>`).join('\n'))
     .replace('{{robots}}', meta.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`)
     .replace('{{preload}}', meta.preload || '')
     .replaceAll('{{title}}', esc(file === 'index.html' ? meta.title : meta.title + ' | Mediablast Network'))
@@ -129,4 +132,6 @@ await emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns
 await emit('robots.txt', `User-agent: *\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/stories-sitemap.php\n`);
 // The admin pages show this script, ready to copy, until the database is set up.
 await emit('admin/setup.txt', await read('supabase/setup.sql'));
+// The Business Centre lists these, so the built-in stories can be edited there.
+await emit('data/stories.json', JSON.stringify(data.stories.map(({ file, title, summary, category, author, published, image, alt, body }) => ({ page: file, title, summary, category, author, published, body, ...(image ? { alt, imageUrl: `assets/img/${image}-${Math.max(...sizesOf[image])}.webp` } : {}) })), null, 1) + '\n');
 if (stale) process.exit(1);

@@ -47,16 +47,30 @@ const panel = (title, ...kids) => el('section', { class: 'panel' }, el('h2', { t
 function drawList(def, box, items, sample) {
   const none = () => el('p', { class: 'none', text: `No ${def.title.toLowerCase()} yet.` });
   const row = (item) => {
-    const name = el('span', { class: 'row-t', text: item.title });
-    const d = el('details', { class: 'row' }, el('summary', {}, name, el('span', { class: 'row-s', text: item[def.sub] || '' }), sample.has(item.id) && el('span', { class: 'tag', text: 'Not shown: something is missing' })));
+    const name = el('span', { class: 'row-t', text: item.title }), sub = el('span', { class: 'row-s', text: item[def.sub] || '' }), tag = el('span', { class: 'tag' }), at = () => `${REST}site_items?id=eq.${item.id}`;
+    const show = () => { name.textContent = item.title; sub.textContent = item[def.sub] || ''; tag.textContent = item.hidden ? 'Taken off the website' : sample.has(item.id) ? 'Not shown: something is missing' : ''; tag.hidden = !tag.textContent; };
+    // A story built into the site gets its own record the first time it is changed. The website then uses that one.
+    const store = async (change) => {
+      const { id, added, ...old } = item, data = { ...old, ...change };
+      const { data: got } = id ? await call(at(), { method: 'PATCH', body: { data }, headers: WANT }) : await call(`${REST}site_items`, { method: 'POST', body: { kind: def.kind, data }, headers: WANT });
+      if (!got.length) throw new Error('That one no longer exists. Reload the page.');
+      Object.assign(item, flat(got[0])); forget(); show();
+    };
+    const d = el('details', { class: 'row' }, el('summary', {}, name, sub, tag)); show();
     // Forms are built when a row is opened, so long lists stay quick.
     d.addEventListener('toggle', () => {
       if (d.children.length > 1) return;
-      const at = `${REST}site_items?id=eq.${item.id}`;
-      const form = editor(def, item, 'Save changes', async (body, f, say) => { const { id, ...old } = item, { data } = await call(at, { method: 'PATCH', body: { data: { ...old, ...body } }, headers: WANT }); if (!data.length) throw new Error('That one no longer exists. Reload the page.'); Object.assign(item, flat(data[0])); name.textContent = item.title; say('Saved.'); });
-      $('.edit-foot', form).append(el('button', { class: 'mini danger', type: 'button', text: `Delete ${def.one}`, onclick: async () => {
+      const form = editor(def, item, 'Save changes', async (body, f, say) => { await store(body); say('Saved.'); }), foot = $('.edit-foot', form), fail = (err) => sayer($('.say', form))(err.message, true);
+      if (item.page) {
+        const off = el('button', { class: 'mini', type: 'button' }), word = () => { off.textContent = item.hidden ? 'Put back on the website' : 'Take off the website'; off.classList.toggle('danger', !item.hidden); }; word();
+        off.addEventListener('click', async () => {
+          if (!item.hidden && !await ask(`Take this ${def.one} off the website?`, `“${item.title}” will no longer be shown. You can put it back at any time.`, 'Take it off')) return;
+          off.disabled = true; try { await store({ hidden: !item.hidden }); word(); sayer($('.say', form))(item.hidden ? 'Taken off the website.' : 'Back on the website.'); } catch (err) { fail(err); } off.disabled = false;
+        });
+        foot.append(off, el('a', { href: `../${item.page}`, target: '_blank', rel: 'noopener', text: 'View on the website' }));
+      } else foot.append(el('button', { class: 'mini danger', type: 'button', text: `Delete ${def.one}`, onclick: async () => {
         if (!await ask(`Delete this ${def.one}?`, `“${item.title}” will be removed from the website. This can’t be undone.`, `Delete ${def.one}`)) return;
-        try { await call(at, { method: 'DELETE' }); forget(); dirty.delete(form); d.remove(); if (!box.children.length) box.append(none()); } catch (err) { sayer($('.say', form))(err.message, true); }
+        try { await call(at(), { method: 'DELETE' }); forget(); dirty.delete(form); d.remove(); if (!box.children.length) box.append(none()); } catch (err) { fail(err); }
       } }));
       d.append(form);
     });
@@ -64,10 +78,16 @@ function drawList(def, box, items, sample) {
   };
   box.replaceChildren(...(items.length ? items.map(row) : [none()]));
 }
+/** Stories built into the site that have not been edited yet, placed among the saved ones by date. */
+async function withBuiltIn(saved) {
+  let built = []; try { const r = await fetch('../data/stories.json', { cache: 'no-cache' }); if (r.ok) built = await r.json(); } catch { /* the saved ones still show */ }
+  const have = new Set(saved.map((s) => s.page)), time = (s) => +new Date(s.published || s.added);
+  return [...saved, ...built.filter((b) => !have.has(b.page))].sort((a, b) => time(b) - time(a));
+}
 
 export async function startContent(slot) {
   const parts = call(`${REST}site_content?select=section,data`).then(({ data }) => Object.fromEntries(data.map((r) => [r.section, r.data])));
-  const items = async (kind) => (await call(`${REST}site_items?kind=eq.${kind}&select=id,data&order=created_at.${kind === 'programme' ? 'asc' : 'desc'}&limit=1000`)).data.map(flat);
+  const items = async (kind) => (await call(`${REST}site_items?kind=eq.${kind}&select=id,data,created_at&order=created_at.${kind === 'programme' ? 'asc' : 'desc'}&limit=1000`)).data.map((r) => ({ ...flat(r), ...(kind === 'news' ? { added: r.created_at } : {}) }));
   const site = {}, got = [parts.then((p) => Object.assign(site, p))];
   for (const def of FORMS) {
     const p = panel(def.title, el('p', { class: 'none', text: 'Loading.' })); slot(def.at).append(p);
@@ -75,8 +95,8 @@ export async function startContent(slot) {
   }
   for (const def of LISTS) {
     const box = el('div', { class: 'rows' }, el('p', { class: 'none', text: 'Loading.' })), add = el('details', { class: 'adder' }, el('summary', { text: def.add }));
-    const draw = (list) => { const good = new Set(def.real(list).map((x) => x.id)); site[def.kind] = [...good]; drawList(def, box, list, new Set(list.filter((x) => !good.has(x.id)).map((x) => x.id))); };
-    add.append(editor(def, null, def.at === 'news' ? 'Publish story' : def.add, async (body, form, say) => { await call(`${REST}site_items`, { method: 'POST', body: { kind: def.kind, data: body } }); form.reset(); dirty.delete(form); draw(await items(def.kind)); say(def.at === 'news' ? 'Published.' : 'Added.'); }));
+    const draw = async (list) => { if (def.kind === 'news') list = await withBuiltIn(list); site[def.kind] = def.real(list); drawList(def, box, list, new Set(list.filter((x) => x.id && !def.real([x]).length).map((x) => x.id))); };
+    add.append(editor(def, null, def.at === 'news' ? 'Publish story' : def.add, async (body, form, say) => { await call(`${REST}site_items`, { method: 'POST', body: { kind: def.kind, data: body } }); form.reset(); dirty.delete(form); await draw(await items(def.kind)); say(def.at === 'news' ? 'Published.' : 'Added.'); }));
     slot(def.at).append(panel(def.title, add, box));
     got.push(items(def.kind).then(draw).catch((e) => { box.replaceChildren(el('p', { class: 'none is-bad', text: e.message })); throw e; }));
   }
