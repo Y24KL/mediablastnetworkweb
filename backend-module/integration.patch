@@ -1,0 +1,96 @@
+diff --git a/backend/routes/upload.js b/backend/routes/upload.js
+index 4b0075c..b3a2b98 100644
+--- a/backend/routes/upload.js
++++ b/backend/routes/upload.js
+@@ -9,20 +9,31 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
+ export const uploadsDir = path.join(__dirname, '..', 'uploads');
+ fs.mkdirSync(uploadsDir, { recursive: true });
+ 
+-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
++// The stored extension comes from the checked type, never from the visitor's file name.
++const TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
++
++function realType(file) {
++  const b = Buffer.alloc(12);
++  const fd = fs.openSync(file, 'r');
++  try { fs.readSync(fd, b, 0, 12, 0); } finally { fs.closeSync(fd); }
++  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
++  if (b.toString('latin1', 1, 4) === 'PNG') return 'image/png';
++  if (b.toString('latin1', 0, 4) === 'GIF8') return 'image/gif';
++  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
++  return null;
++}
+ 
+ const storage = multer.diskStorage({
+   destination: uploadsDir,
+   filename: (req, file, cb) => {
+-    const ext = path.extname(file.originalname).toLowerCase();
+-    cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + ext);
++    cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + TYPES[file.mimetype]);
+   },
+ });
+ 
+ const upload = multer({
+   storage,
+   limits: { fileSize: 5 * 1024 * 1024 },
+-  fileFilter: (req, file, cb) => cb(null, ALLOWED_TYPES.includes(file.mimetype)),
++  fileFilter: (req, file, cb) => cb(null, file.mimetype in TYPES),
+ });
+ 
+ export const uploadRouter = Router();
+@@ -31,6 +42,10 @@ uploadRouter.post('/admin/upload', requireAuth, (req, res) => {
+   upload.single('image')(req, res, (err) => {
+     if (err) return res.status(400).json({ error: err.message || 'Upload failed.' });
+     if (!req.file) return res.status(400).json({ error: 'No image provided, or file type not supported (jpg/png/webp/gif only).' });
++    if (realType(req.file.path) !== req.file.mimetype) {
++      fs.unlinkSync(req.file.path);
++      return res.status(400).json({ error: 'That file is not the image type it claims to be.' });
++    }
+     // Uploads are served from this backend, not the static frontend hosts, so
+     // the URL returned must be absolute (Network and Specials frontends live
+     // on different origins than this API).
+diff --git a/backend/server.js b/backend/server.js
+index 5aa06b8..47fc023 100644
+--- a/backend/server.js
++++ b/backend/server.js
+@@ -6,6 +6,8 @@ import { authRouter } from './routes/auth.js';
+ import { contentRouter } from './routes/content.js';
+ import { networkRouter } from './routes/network.js';
+ import { uploadRouter, uploadsDir } from './routes/upload.js';
++import { requireAuth } from './middleware/auth.js';
++import { businessRouter, rateLimit } from './business/index.js';
+ 
+ const requiredEnv = ['JWT_SECRET', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'];
+ const missing = requiredEnv.filter((key) => !process.env[key]);
+@@ -18,15 +20,31 @@ if (missing.length) {
+ const app = express();
+ const PORT = process.env.PORT || 4000;
+ 
++app.disable('x-powered-by');
++app.set('trust proxy', 1); // Render sits in front, so req.ip is the visitor
++app.use((req, res, next) => {
++  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Strict-Transport-Security': 'max-age=31536000', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" });
++  next();
++});
++
+ const allowedOrigins = (process.env.CORS_ORIGIN || '')
+   .split(',')
+   .map((o) => o.trim())
+   .filter(Boolean);
+ 
++if (!allowedOrigins.length && process.env.NODE_ENV === 'production') {
++  console.error('Set CORS_ORIGIN to the website addresses before starting in production.');
++  process.exit(1);
++}
+ app.use(cors({
+   origin: allowedOrigins.length ? allowedOrigins : true,
+ }));
++
++// Before express.json(): the payment webhook has to see the raw body.
++if (process.env.BUSINESS_MODULE === 'true') app.use('/api', businessRouter({ requireAuth }));
++
+ app.use(express.json());
++app.use('/api/auth/login', rateLimit({ max: 10, windowMs: 15 * 60 * 1000 }));
+ 
+ app.use('/uploads', express.static(uploadsDir));
+ 
