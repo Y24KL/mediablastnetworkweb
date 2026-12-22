@@ -7,14 +7,14 @@ Adds enquiries, clients, projects, bookings, sponsorship, campaigns, portfolio, 
 | Part | Tested how |
 |---|---|
 | Routes, permissions, validation, payment rules | `npm test`, 13 tests, in-memory store |
-| SQL migrations | Run twice on a local Postgres 16. Anonymous access to every business table is refused |
+| SQL migrations | Run twice on a local Postgres 16, including on tables like the live project's, whose rows were kept. Anonymous access to every business table is refused |
 | Business Centre screens | Driven in a browser against a local copy of the API with this module mounted |
-| Supabase connection | Against a stand-in only. No working project was available |
+| Supabase connection | Against a stand-in only. The live project has no business tables yet |
 | Paystack | Against a stand-in only. No test key was available |
 
 ## Switch it on
 
-1. **Database.** Use a working Supabase project. The current one (`fuiwasujyhmdrccattvz`) no longer resolves. Run `migrations/001_business.sql`, then `002_stream_viewing.sql`, in the SQL editor.
+1. **Database.** In the Supabase project `fuiwasujyhmdrccattvz`, run `migrations/001_business.sql` in the SQL editor. Leave `002_stream_viewing.sql` for step 7.
 2. **API code.** In `mediablastspecialsweb`, copy `index.js`, `schema.js`, `store.js` and `payments.js` into `backend/business/`, then run `git apply integration.patch` from the repository root.
 3. **Server settings** on Render:
 
@@ -29,8 +29,9 @@ Adds enquiries, clients, projects, bookings, sponsorship, campaigns, portfolio, 
 | `PAYMENTS_LIVE` | Leave unset. A live key is refused until this is `true` |
 
 4. **Webhook.** In Paystack, set the test webhook to `https://<api>/api/payments/webhook/paystack`.
-5. **Website.** Set `BUSINESS_API: true` in `js/config.js`, and update the Supabase address and publishable key there.
+5. **Website.** Set `BUSINESS_API: true` in `js/config.js`.
 6. **Test.** Send an enquiry, turn it into a client, raise an invoice, pay it with a Paystack test card, and check that it becomes Paid.
+7. **Protect viewer names.** Run `002_stream_viewing.sql`. It keeps existing records and stops the public key reading them. Doing this before step 5 would blank the admin's live numbers.
 
 The patch also makes the existing API safer: security headers, a limit of 10 login attempts per 15 minutes, a required CORS list in production, and uploads checked by content. These apply even if `BUSINESS_MODULE` is off.
 

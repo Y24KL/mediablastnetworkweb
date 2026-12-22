@@ -10,7 +10,7 @@ Live HLS and YouTube playback with an off-air video, viewer name and group size,
 
 | Problem | State |
 |---|---|
-| Supabase project `fuiwasujyhmdrccattvz` does not resolve, so viewer counts are not recorded in production | **Needs you.** Restore or replace it |
+| Supabase project `fuiwasujyhmdrccattvz` was offline, so viewer counts were not recorded | Restored by the owner on 22 December 2026. Reading works and the old records are intact (2 sessions, 12 viewer entries). Counting a new viewer has not been tried since |
 | Content is saved on Render's temporary disk. Live content currently equals the sample data, so edits are likely lost on redeploy | **Needs you.** Add a persistent disk or a database |
 | Sample stories and programmes appeared as real | Fixed. The site hides them and the admin labels them |
 | CMS text was placed in pages with `innerHTML`, so a saved story could run code | Fixed. All text is set as text and links are checked |
@@ -19,7 +19,7 @@ Live HLS and YouTube playback with an off-air video, viewer name and group size,
 | Uploads trusted the visitor's file type and extension | Ready in the same patch |
 | CORS open if its setting is missing | Ready in the same patch |
 | "Total joined" mixed people with self-reported group sizes | Fixed. Sessions, people, watching now and group sizes are separate |
-| Viewer names readable with the public key | Fixed in `migrations/002_stream_viewing.sql` once it is run |
+| Viewer names readable by anyone with the public key | Still open on the live project, confirmed 22 December 2026. `migrations/002_stream_viewing.sql` closes it. Run it after the business service is on, because the admin's live numbers use the same access until then |
 | Admin token kept in `localStorage` | Open. Moving to cookies changes the API used by both sites |
 | Six Specials samples share one video | Hidden as samples |
 | Off-air video is about 100 MB | Loads only when played. Compress it |

@@ -28,4 +28,4 @@ The home page on a phone fell from 8.0 MB to 0.8 MB. The missing best-practice p
 
 ## Not tested
 
-Real iPhones and Android phones, Safari and Firefox, real Paystack payments, a real Supabase project, real Formspree delivery, and the site at its public address.
+Real iPhones and Android phones, Safari and Firefox, real Paystack payments, saving to the real Supabase project (only reading was checked), real Formspree delivery, and the site at its public address.

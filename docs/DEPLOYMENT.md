@@ -19,8 +19,8 @@ All public pages, live TV, video, news, Specials, enquiry forms, newsletter thro
 | Feature | Needs |
 |---|---|
 | Keeping content edits | A persistent disk or database for the API |
-| Viewer counts | A working Supabase project |
-| Enquiry pipeline, clients, bookings, sponsorship, campaigns, invoices, reports | `backend-module/README.md`, steps 1 to 5 |
+| Viewer counts | Supabase is back online. Open Live TV once after merging and check the count in the admin |
+| Enquiry pipeline, clients, bookings, sponsorship, campaigns, invoices, reports | `backend-module/README.md`, steps 1 to 7 |
 | Card payments | The same, plus Paystack keys and `docs/PAYMENTS.md` |
 | Media kit with audience figures | Real, verified numbers |
 
