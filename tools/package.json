@@ -8,6 +8,7 @@
     "check": "node build.mjs --check",
     "vendor": "node vendor.mjs",
     "serve": "node serve.mjs",
+    "package": "node package.mjs",
     "test": "node tests/run.mjs"
   },
   "devDependencies": {

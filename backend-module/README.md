@@ -23,9 +23,9 @@ Adds enquiries, clients, projects, bookings, sponsorship, campaigns, portfolio, 
 | `NODE_ENV` | `production` |
 | `BUSINESS_MODULE` | `true` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | From Supabase. The service key belongs on the server only |
-| `CORS_ORIGIN` | `https://mediablastnetworkweb.onrender.com,https://mediablastspecials.onrender.com` |
+| `CORS_ORIGIN` | `https://mediablastnetwork.com,https://www.mediablastnetwork.com,https://mediablastnetworkweb.onrender.com,https://mediablastspecials.onrender.com` |
 | `PAYSTACK_SECRET_KEY` | Start with an `sk_test_` key |
-| `PAYMENT_CALLBACK_URL` | `https://mediablastnetworkweb.onrender.com/payment.html` |
+| `PAYMENT_CALLBACK_URL` | `https://mediablastnetwork.com/payment.html` |
 | `PAYMENTS_LIVE` | Leave unset. A live key is refused until this is `true` |
 
 4. **Webhook.** In Paystack, set the test webhook to `https://<api>/api/payments/webhook/paystack`.

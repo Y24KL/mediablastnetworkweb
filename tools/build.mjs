@@ -14,7 +14,7 @@ const read = (p) => readFile(path.join(root, p), 'utf8');
 const json = async (p) => JSON.parse(await read(p));
 const check = process.argv.includes('--check');
 
-export const SITE = 'https://mediablastnetworkweb.onrender.com';
+export const SITE = 'https://mediablastnetwork.com';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const icons = new Map();
