@@ -1,6 +1,7 @@
 <!--meta {"title":"Live TV","description":"Watch the Mediablast Network live broadcast in your browser.","head":"dark","scripts":["live"]} -->
 <section class="live">
 <div class="wrap">
+<div class="live-main">
 <div class="live-screen" id="media-container">
 <div class="live-gate" id="live-gate">
 {{img:scene-wide||100vw|eager}}
@@ -15,6 +16,18 @@
 <p class="form-note">If you share a name and group size, our team uses them to count the audience. <a href="privacy.html#viewers">How we use this</a></p>
 </div>
 </div>
+</div>
+<aside class="talk" id="talk" aria-labelledby="talk-h" hidden>
+<h2 id="talk-h">Live comments</h2>
+<ol class="talk-list" id="talk-list" tabindex="0" aria-label="Comments, newest last"></ol>
+<button class="talk-new" type="button" id="talk-new" hidden>New comments</button>
+<form class="talk-form" id="talk-form" novalidate>
+<div class="field"><label for="talk-name">Name shown</label><input id="talk-name" name="name" maxlength="60" autocomplete="nickname"></div>
+<div class="field"><label for="talk-body">Your comment</label><textarea id="talk-body" name="body" rows="2" maxlength="300"></textarea></div>
+<div class="talk-foot"><button class="btn" type="submit">Post</button><p class="talk-status" id="talk-status" role="status"></p></div>
+<p class="form-note">Everyone can see your name and comment. <a href="privacy.html#comments">How we use this</a></p>
+</form>
+</aside>
 </div>
 <div class="live-bar">
 <p class="live-status" id="live-status" role="status"><span class="tally" aria-hidden="true"></span><span id="live-status-text">Checking the broadcast</span></p>

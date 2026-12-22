@@ -34,6 +34,7 @@ const data = {
   events: await json('data/events.json'),
   programmes: await json('data/programmes.json'),
   portfolio: await json('data/portfolio.json'),
+  episodes: await json('data/episodes.json'),
 };
 const sizesOf = {};
 for (const f of await readdir(path.join(root, 'assets/img'))) {
@@ -108,4 +109,6 @@ for (const file of pages) {
 }
 await emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 await emit('robots.txt', `User-agent: *\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// The admin pages show this script, ready to copy, until the database is set up.
+await emit('admin/setup.txt', await read('supabase/setup.sql'));
 if (stale) process.exit(1);

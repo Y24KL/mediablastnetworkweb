@@ -1,24 +1,19 @@
 // Paid placements. A slot stays hidden unless a real, active campaign is assigned to it.
 import { $$, el, safeUrl } from './dom.js';
+import { rpc } from './db.js';
 export async function startAds() {
-  const cfg = window.MB_CONFIG || {};
   const slots = $$('[data-ad-slot]');
-  if (!cfg.BUSINESS_API || !cfg.API_BASE || !slots.length) return;
-  let list = [];
-  try { const r = await fetch(cfg.API_BASE + '/api/campaigns'); if (r.ok) list = await r.json(); } catch { return; }
+  if (!slots.length) return;
+  let list; try { list = await rpc('live_campaigns'); } catch { return; }
   for (const slot of slots) {
-    const c = list.find((x) => x.placement === slot.dataset.adSlot);
-    const art = safeUrl(c?.artwork_url);
-    if (!c || !art) continue;
-    const hit = `${cfg.API_BASE}/api/campaigns/${encodeURIComponent(c.id)}`;
-    slot.append(el('a', { class: 'ad-unit', href: hit + '/click', target: '_blank', rel: 'sponsored noopener' }, el('small', { text: `Advertisement: ${c.advertiser}` }), el('img', { src: art, alt: c.title, loading: 'lazy' })));
+    const c = list.find((x) => x.placement === slot.dataset.adSlot), art = safeUrl(c?.artwork_url), to = safeUrl(c?.destination_url);
+    if (!art || !to) continue;
+    const count = (kind) => rpc('count_campaign', { p_campaign: c.id, p_kind: kind }, { keepalive: true }).catch(() => {});
+    slot.append(el('a', { class: 'ad-unit', href: to, target: '_blank', rel: 'sponsored noopener', onclick: () => count('clicks') }, el('small', { text: `Advertisement: ${c.advertiser}` }), el('img', { src: art, alt: c.title, loading: 'lazy' })));
     slot.hidden = false;
     // Counted once, after half the unit has been visible for a full second.
     let t;
-    const io = new IntersectionObserver(([e]) => {
-      clearTimeout(t);
-      if (e.isIntersecting) t = setTimeout(() => { io.disconnect(); fetch(hit + '/impression', { method: 'POST', keepalive: true }).catch(() => {}); }, 1000);
-    }, { threshold: 0.5 });
+    const io = new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(() => { io.disconnect(); count('impressions'); }, 1000); }, { threshold: 0.5 });
     io.observe(slot);
   }
 }

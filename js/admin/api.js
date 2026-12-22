@@ -1,39 +1,64 @@
-// Login token, requests, uploads and small shared pieces of the admin.
+// Sign-in, requests, uploads and small shared pieces of the admin.
+// Every request carries the signed-in person's own token. The rules in supabase/setup.sql decide what it may do.
 import { $, el } from '../../assets/js/dom.js';
 export const cfg = window.MB_CONFIG || {};
-const KEY = 'mb_admin_token';
+const KEY = 'mb_admin', EARLY = 60_000;
+try { localStorage.removeItem('mb_admin_token'); } catch { /* from the previous version */ }
 
-export function token() {
-  const t = localStorage.getItem(KEY);
-  if (!t) return null;
-  try {
-    const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (p.exp && p.exp * 1000 < Date.now()) { localStorage.removeItem(KEY); return null; }
-  } catch { /* not readable here: the server decides */ }
-  return t;
+export const session = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const keep = (d) => localStorage.setItem(KEY, JSON.stringify({ access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000, email: d.user?.email || session()?.email }));
+export async function logout(why) {
+  const s = session(); localStorage.removeItem(KEY);
+  if (s && !why) await fetch(`${cfg.SUPABASE_URL}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${s.access}` }, signal: AbortSignal.timeout(4000) }).catch(() => {});
+  location.replace('login.html' + (why ? `?${why}` : ''));
 }
-export const setToken = (t) => localStorage.setItem(KEY, t);
-export function logout(why) { localStorage.removeItem(KEY); location.replace('login.html' + (why ? `?${why}` : '')); }
+const lost = () => new Error('The database did not answer. Check your connection and try again. If it keeps happening, the Supabase project may be paused.');
+async function auth(grant, body) {
+  let res; try { res = await fetch(`${cfg.SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: cfg.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) }); } catch { throw lost(); }
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok || !d.access_token) throw Object.assign(new Error(d.msg || d.error_description || 'Sign-in failed.'), { status: res.status, code: d.error_code });
+  keep(d);
+}
+export const signIn = (email, password) => auth('password', { email, password });
 
-export async function api(path, { method = 'GET', body } = {}) {
+// Refresh tokens work once, so tabs take turns and check whether another tab has already done it.
+let turn = null;
+const alone = (fn) => (navigator.locks ? navigator.locks.request('mb-admin', fn) : fn());
+async function access(stale) {
+  const s = session(); if (!s) { logout('expired'); throw new Error('Sign in again.'); }
+  if (s.access !== stale && s.until - EARLY > Date.now()) return s.access;
+  return (turn ||= alone(async () => {
+    const now = session(); if (now && now.access !== s.access) return now.access;
+    try { await auth('refresh_token', { refresh_token: s.refresh }); } catch (e) { if (e.status) logout('expired'); throw e.status ? new Error('Your login has expired.') : e; }
+    return session().access;
+  }).finally(() => { turn = null; }));
+}
+
+const SAID = { 23505: 'That one is already on record.', 23503: 'Other records use this one, so it can’t be deleted.', 23514: 'One of the answers can’t be saved. Check them and try again.', 42501: 'This account isn’t allowed to do that.' };
+/** One request to Supabase. Returns { data, total }. */
+export async function call(path, { method = 'GET', body, headers = {}, raw = false, timeout = 25_000 } = {}, again = true) {
+  const token = await access();
   let res;
-  try {
-    res = await fetch(cfg.API_BASE + path, { method, headers: { Authorization: `Bearer ${token()}`, ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}) }, body: body instanceof FormData ? body : body && JSON.stringify(body), signal: AbortSignal.timeout(75_000) });
-  } catch { throw new Error('The server did not answer. It can take a minute to wake up. Try again.'); }
+  try { res = await fetch(cfg.SUPABASE_URL + path, { method, headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...(raw ? {} : { 'Content-Type': 'application/json' }), ...headers }, body: raw ? body : body && JSON.stringify(body), signal: AbortSignal.timeout(timeout) }); } catch { throw lost(); }
+  if (res.status === 401 && again) { await access(token); return call(path, { method, body, headers, raw, timeout }, false); }
   if (res.status === 401) { logout('expired'); throw new Error('Your login has expired.'); }
-  if (res.status === 204) return null;
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(data?.error || `The server refused that (${res.status}).`), { errors: data?.errors, status: res.status });
-  return data;
+  const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+  if (!res.ok) throw Object.assign(new Error(data?.code === 'P0001' ? data.message : SAID[data?.code] || data?.error || `The database refused that (${data?.code || res.status}).`), { status: res.status, code: data?.code });
+  return { data, total: Number((res.headers.get('content-range') || '').split('/')[1]) || 0 };
 }
-export const biz = (path, opt) => api('/api/admin/business' + path, opt);
+export const rpc = async (fn, body = {}) => (await call(`/rest/v1/rpc/${fn}`, { method: 'POST', body })).data;
+/** 'yes', 'no' (a real account that is not an admin) or 'setup' (the setup script has not been run). */
+export async function standing() { try { return await rpc('is_admin') === true ? 'yes' : 'no'; } catch (e) { if (e.status === 404) return 'setup'; throw e; } }
+export const changePassword = (password) => call('/auth/v1/user', { method: 'PUT', body: { password } });
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], MAX = 5 * 1024 * 1024;
 export async function upload(file) {
   if (!TYPES.includes(file.type)) throw new Error('Use a JPG, PNG, WebP or GIF image.');
   if (file.size > MAX) throw new Error(`That image is ${(file.size / 1048576).toFixed(1)} MB. The limit is 5 MB.`);
-  const form = new FormData(); form.append('image', file);
-  return (await api('/api/admin/upload', { method: 'POST', body: form })).url;
+  const name = `${crypto.randomUUID()}.${file.type.split('/')[1].replace('jpeg', 'jpg')}`;
+  try { await call(`/storage/v1/object/site/${name}`, { method: 'POST', raw: true, body: file, headers: { 'Content-Type': file.type, 'Cache-Control': 'max-age=31536000' }, timeout: 75_000 }); }
+  catch (e) { throw e.status ? new Error('The picture could not be uploaded. Run the setup script again, or paste a link to the picture instead.') : e; }
+  return `${cfg.SUPABASE_URL}/storage/v1/object/public/site/${name}`;
 }
 /** A text box for an image address with an upload button beside it. */
 export function imageField(input, say) {

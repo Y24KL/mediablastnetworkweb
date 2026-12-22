@@ -1,9 +1,12 @@
 import { describe, test, before, after } from 'node:test'; import assert from 'node:assert/strict'; import { start } from './kit.mjs';
 let k, payment = null; const REF = 'MBN-0123456789abcdef01234567';
+let comments = [], talk = 'open';
 before(async () => { k = await start({ route: async (q, r, headers, sent) => {
-  const u = q.url();
-  if (/\/api\/payments\//.test(u)) { await r.fulfill({ status: payment ? 200 : 404, json: payment ? { status: payment, amount: 25000000, currency: 'NGN', reference: REF } : {}, headers }); return true; }
-  if (/\/api\/enquiries$/.test(u)) { sent.push({ api: q.postDataJSON() }); await r.fulfill({ status: 201, json: {}, headers }); return true; }
+  const u = q.url(), give = async (json, status = 200) => { await r.fulfill({ status, json, headers }); return true; };
+  if (/\/functions\/v1\/paystack/.test(u)) return payment === 'absent' ? give({}, 404) : payment ? give({ status: payment, amount: 25000000, currency: 'NGN', reference: REF }) : give({ error: 'not found' }, 404);
+  if (/rpc\/read_comments$/.test(u) && comments !== null) return give({ mode: talk, comments });
+  if (/rpc\/read_comments$/.test(u)) return give({}, 404);
+  if (/rpc\/post_comment$/.test(u)) { const b = q.postDataJSON(); if (/https?:/.test(b.p_body)) return give({ code: 'P0001', message: 'Links can’t be posted here.' }, 400); sent.push(b); comments = [...comments, { id: comments.length + 1, at: new Date().toISOString(), name: b.p_name, body: b.p_body }]; return give('Shown'); }
 } }); }); after(() => k.stop());
 const T = { timeout: 30_000 };
 const until = async (l, re) => { for (let i = 0; i < 80; i++) { if (re.test(await l.textContent())) return; await new Promise((r) => setTimeout(r, 50)); } assert.match(await l.textContent(), re); };
@@ -21,22 +24,86 @@ test('phone menu opens, blocks the page behind it and closes', T, async () => {
   await page.click('.burger'); await page.locator('#nav >> text=Contact').waitFor({ state: 'visible' }); assert.ok(await page.evaluate(() => document.querySelector('main').inert));
   await page.keyboard.press('Escape'); await page.locator('#nav').waitFor({ state: 'hidden' }); assert.ok(!(await page.evaluate(() => document.querySelector('main').inert)));
 });
-test('forms explain mistakes, send, and keep answers when sending fails', T, async () => {
-  const { page, sent } = await k.open('technology.html?service=Website#quote', { config: {} }), f = page.locator('form[data-enquiry]');
-  await f.locator('[type=submit]').click(); assert.match(await f.locator('.form-status').textContent(), /marked answers/); assert.equal(await page.evaluate(() => document.activeElement.name), 'name'); assert.equal(sent.length, 0);
-  await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com'); await f.locator('[name=message]').fill('A new site');
-  const s = f.locator('select[name=service]'); if (!(await s.inputValue())) await s.selectOption({ index: 1 });
-  page.failForms = true; await f.locator('[type=submit]').click(); await until(page.locator('form[data-enquiry] .form-status'), /didn’t send/); assert.equal(await f.locator('[name=message]').inputValue(), 'A new site');
-  page.failForms = false; await f.locator('[type=submit]').click(); await until(page.locator('form[data-enquiry] .form-status'), /^Sent/); assert.equal(sent.at(-1).email, 'test@example.com');
+test('the guided form asks, writes the brief, checks, sends to both places and keeps answers when sending fails', T, async () => {
+  const { page, sent } = await k.open('technology.html?service=Web+application#quote', { config: {} }), f = page.locator('form.brief'), next = f.locator('[type=submit]'), title = f.locator('h3').first();
+  await until(title, /quick questions/); await f.locator('.chip', { hasText: 'Both' }).click(); await f.locator('.chip', { hasText: 'Payments' }).click();
+  assert.match(await page.locator('.brief-said').textContent(), /I need a web application for our staff and customers that handles payments\./);
+  await next.click(); await until(title, /Timing/); await f.locator('.chip', { hasText: 'As soon as' }).click(); await next.click(); await until(title, /problem/); await f.locator('[name=words]').fill('Paper registers take all day'); await next.click();
+  await until(title, /reply/); await next.click(); assert.equal(await page.evaluate(() => document.activeElement.name), 'name'); assert.equal(sent.length, 0);
+  await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com');
+  page.failForms = page.dbFails = true; await next.click(); await until(f.locator('.form-status'), /didn’t send/); assert.doesNotMatch(await f.textContent(), /internal detail/); assert.equal(await f.locator('[name=email]').inputValue(), 'test@example.com');
+  page.failForms = page.dbFails = false; sent.length = 0; await next.click(); await until(f, /Thank you, Test/);
+  const db = sent.find((x) => x.fn)?.p, mail = sent.find((x) => !x.fn);
+  for (const x of [db, mail]) { assert.equal(x.service, 'Web application'); assert.equal(x.division, 'technology'); assert.match(x.message, /Paper registers[\s\S]*Payments[\s\S]*Reply by: Email/); }
 });
-test('with the business service on, enquiries go to it instead', T, async () => {
-  const { page, sent } = await k.open('contact.html', { config: { BUSINESS_API: true } }), f = page.locator('form[data-enquiry]');
-  await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com'); await f.locator('select[name=service]').selectOption({ index: 1 }); await f.locator('[name=message]').fill('Hello');
-  await f.locator('[type=submit]').click(); await until(page.locator('form[data-enquiry] .form-status'), /^Sent/); assert.equal(sent.length, 1); assert.equal(sent[0].api.name, 'Test Person');
+test('one place failing still delivers the enquiry', T, async () => {
+  for (const broken of ['failForms', 'dbFails']) {
+    const { page, context } = await k.open('contact.html?service=Something+else', { config: {} }), f = page.locator('form.brief'), next = f.locator('[type=submit]'); page[broken] = true;
+    await f.locator('[name=words]').fill('Hello'); await next.click(); await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com'); await next.click(); await until(f, /Thank you/); await context.close();
+  }
+});
+test('contact branches into each division, and every offered service can be finished', T, async () => {
+  const { page } = await k.open('contact.html', { config: {} });
+  const bad = await page.evaluate(async () => {
+    const { FLOWS } = await import('./assets/js/flows.js'), out = [], wait = () => new Promise((r) => setTimeout(r, 0));
+    const f = document.querySelector('form.brief'), h = () => f.querySelector('.brief-stage h3').textContent, press = (t) => [...f.querySelectorAll('.choices button')].find((b) => b.textContent === t).click();
+    for (const [name, s] of Object.entries(FLOWS.general.services)) for (const sub of s.to ? Object.keys(FLOWS[s.to].services) : [null]) {
+      press(name); if (sub) press(sub);
+      for (let i = 0; i < 9 && !/reply/.test(h()); i++) { const c = f.querySelector('.chip input'); c?.click(); f.requestSubmit(); await wait(); }
+      const line = document.querySelector('.brief-said .brief-line').textContent;
+      if (!/reply/.test(h()) || /undefined|  |…| ,/.test(line)) out.push(`${name}/${sub}: ${h()} ${line}`);
+      [...f.querySelectorAll('.brief-more button')].find((b) => /again/.test(b.textContent)).click();
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+});
+test('a half-finished form is kept for next time, and links choose the service', T, async () => {
+  const { page } = await k.open('technology.html', { config: {} }), f = page.locator('form.brief');
+  await f.locator('.choices button', { hasText: 'Website' }).click(); await f.locator('.chip', { hasText: 'A shop' }).click(); await page.reload(); await until(f, /kept your answers/);
+  assert.ok(await f.locator('.chip', { hasText: 'A shop' }).locator('input').isChecked());
+  await page.click('#t2'); await page.click('#p2 a'); await until(f, /Which phones/);
+  await f.locator('text=Start again').click(); await until(f, /What do you need built/); await page.reload(); assert.match(await f.textContent(), /What do you need built/);
+});
+test('the short form still works, and the services match the guided ones', T, async () => {
+  const { page, sent } = await k.open('technology.html', { config: {} }), f = page.locator('form[data-enquiry]');
+  await page.click('text=Use the short form instead'); await f.locator('[type=submit]').click(); assert.match(await f.locator('.form-status').textContent(), /marked answers/); assert.equal(sent.length, 0);
+  await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com'); await f.locator('[name=message]').fill('A new site'); await f.locator('select[name=service]').selectOption({ index: 1 }); await f.locator('[type=submit]').click(); await until(f.locator('.form-status'), /^Sent/);
+  for (const u of ['media-production.html', 'technology.html', 'advertise.html', 'partnerships.html', 'contact.html']) {
+    const o = await k.open(u); const odd = await o.page.evaluate(async () => { const { FLOWS } = await import('./assets/js/flows.js'); return [...document.querySelectorAll('form[data-enquiry]')].flatMap((x) => { const a = [...x.querySelectorAll('select[name=service] option')].map((n) => n.value).filter(Boolean), b = Object.keys(FLOWS[x.dataset.enquiry].services); return [...a.filter((v) => !b.includes(v)), ...b.filter((v) => !a.includes(v))]; }); });
+    assert.deepEqual(odd, [], u); await o.context.close();
+  }
+});
+test('live comments show as text, post, explain problems and close cleanly', T, async () => {
+  comments = [{ id: 1, at: new Date().toISOString(), name: 'Ada', body: '<img src=x onerror="window.__xss=1">Hello' }]; talk = 'open';
+  const { page, sent } = await k.open('live.html', { config: {} }), t = page.locator('#talk'); await until(t, /<img src=x/); assert.equal(await page.evaluate(() => window.__xss), undefined);
+  await page.click('#talk-form [type=submit]'); await until(page.locator('#talk-status'), /name/);
+  await page.fill('#talk-name', 'Tunde'); await page.fill('#talk-body', 'see https://x.test'); await page.click('#talk-form [type=submit]'); await until(page.locator('#talk-status'), /Links/); assert.equal(await page.inputValue('#talk-body'), 'see https://x.test');
+  await page.fill('#talk-body', 'Good evening'); await page.click('#talk-form [type=submit]'); await until(page.locator('#talk-list'), /Good evening/); assert.equal(sent.length, 1);
+  talk = 'off'; const b = await k.open('live.html', { config: {} }); assert.ok(await b.page.locator('#talk').isHidden());
+  comments = null; const c = await k.open('live.html', { config: {} }); await until(c.page.locator('#talk'), /closed right now/); assert.ok(await c.page.locator('#talk-form').isHidden()); comments = []; talk = 'open';
+});
+test('the welcome plays once per visit, never over a video, and can be turned off', T, async () => {
+  const { page, context } = await k.open('about.html'), chip = page.locator('.hello');
+  await page.evaluate(() => { window.__n = 0; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.src.includes('welcome')) window.__n++; return p.call(this); }; });
+  if (/Hear it/.test(await chip.textContent())) await page.mouse.click(5, 400);
+  await until(chip, /Reaching Every World/); await chip.waitFor({ state: 'hidden', timeout: 9000 });
+  await page.goto(k.site.url + '/work.html'); await page.waitForTimeout(400); await page.mouse.click(5, 400); await page.waitForTimeout(300); assert.ok(await chip.isHidden());
+  await page.click('#voice-toggle'); assert.match(await page.textContent('#voice-toggle'), /off/); await page.evaluate(() => sessionStorage.clear()); await page.reload(); await page.waitForTimeout(300); assert.ok(await chip.isHidden()); await context.close();
+  const v = await k.open('specials.html'); await v.page.locator('[data-youtube]').first().click(); await v.page.waitForTimeout(400); assert.ok(await v.page.locator('.hello').isHidden());
+});
+test('every episode is listed, can be filtered and searched, and added ones come first without repeats', T, async () => {
+  const { page, errors } = await k.open('specials.html', { content: { hero: {}, live: { status: 'offline' }, socials: {}, news: [], programs: [], episodes: [{ id: 'a', title: 'A new special', videoId: 'H6VifLSFz00', group: 'Mediablast Specials' }] } });
+  await until(page.locator('#eps .vid').first(), /A new special/); assert.equal(await page.locator('#eps [data-youtube="H6VifLSFz00"]').count(), 1);
+  assert.match(await page.textContent('#ep-count'), /^200 episodes/); assert.equal(await page.locator('#eps .vid:visible').count(), 12);
+  for (let i = 0; i < 12 && await page.locator('#ep-more').isVisible(); i++) await page.click('#ep-more'); assert.equal(await page.locator('#eps .vid:visible').count(), 200);
+  await page.click('[data-filter=music]'); assert.ok((await page.locator('#eps .vid:visible .vid-kind').allTextContents()).every((t) => t.startsWith('Music')));
+  await page.click('[data-filter=all]'); await page.fill('#ep-q', 'episode 43'); assert.equal(await page.locator('#eps .vid:visible').count(), 1); await page.fill('#ep-q', 'zzzz'); await until(page.locator('#ep-count'), /Nothing matches/);
+  assert.deepEqual(errors, []);
 });
 test('newsletter sign-up works', T, async () => {
   const { page, sent } = await k.open('index.html', { config: {} }); await page.fill('form[data-newsletter] [name=email]', 'test@example.com'); await page.click('form[data-newsletter] [type=submit]');
-  await until(page.locator('form[data-newsletter] .form-status'), /signed up/); assert.equal(sent[0].email, 'test@example.com');
+  await until(page.locator('form[data-newsletter] .form-status'), /signed up/); assert.ok(sent.some((x) => x.email === 'test@example.com') && sent.some((x) => x.p_email === 'test@example.com'));
 });
 test('news lists, searches and shows stories as text, never as markup', T, async () => {
   const { page } = await k.open('news.html'); assert.equal(await page.locator('.story-card').count(), 2);
@@ -63,11 +130,12 @@ test('everything that waits for scroll does arrive', T, async () => {
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((n) => n.style.opacity === '0' || n.style.clipPath).length), 0);
 });
 test('payment page reports only what the server verified', T, async () => {
-  const on = { config: { BUSINESS_API: true } }, title = async (u, c = on) => { const { page, context } = await k.open(u, c); await page.waitForTimeout(300); const t = await page.textContent('#pay-title'); await context.close(); return t; };
+  const title = async (u) => { const { page, context } = await k.open(u, { config: {} }); await page.waitForTimeout(300); const t = await page.textContent('#pay-title'); await context.close(); return t; };
   payment = 'Received'; assert.equal(await title(`payment.html?reference=${REF}`), 'Payment received');
   payment = 'Pending'; assert.match(await title(`payment.html?reference=${REF}&status=success`), /waiting/);
   payment = 'Failed'; assert.match(await title(`payment.html?reference=${REF}`), /didn’t go through/);
-  payment = null; assert.match(await title(`payment.html?reference=${REF}`), /can’t find/); assert.match(await title('payment.html?reference=<b>x'), /can’t find/); assert.match(await title(`payment.html?reference=${REF}`, { config: {} }), /aren’t open/);
+  payment = null; assert.match(await title(`payment.html?reference=${REF}`), /can’t find/); assert.match(await title('payment.html?reference=<b>x'), /can’t find/);
+  payment = 'absent'; assert.match(await title(`payment.html?reference=${REF}`), /aren’t open/);
 });
 test('admin sends signed-out visitors to the login page', T, async () => {
   const { page } = await k.open('admin/dashboard.html', { config: {} }); await page.waitForURL('**/admin/login.html');
