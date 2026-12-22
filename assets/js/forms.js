@@ -1,22 +1,16 @@
+import { rpc } from './db.js';
+import { guide } from './brief.js';
 import { $, $$ } from './dom.js';
 const cfg = () => window.MB_CONFIG || {};
 const messages = { name: 'Enter your name.', email: 'Enter an email address, like you@example.com.', service: 'Choose one from the list.', message: 'Tell us a little about what you need.' };
 
-async function send(form, data) {
-  const base = cfg().API_BASE;
-  if (cfg().BUSINESS_API && base && form.dataset.enquiry) {
-    try {
-      const res = await fetch(base + '/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, source: location.pathname }), signal: AbortSignal.timeout(20_000) });
-      if (res.ok) return true;
-      if (res.status === 400) return false;
-    } catch { /* fall through to Formspree so no enquiry is lost */ }
-  }
-  if (cfg().BUSINESS_API && base && 'newsletter' in form.dataset) {
-    fetch(base + '/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: data.email }) }).catch(() => {});
-  }
-  const res = await fetch(`https://formspree.io/f/${cfg().FORMSPREE_FORM_ID}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-  return res.ok;
+// Every message goes to two places, the Business Centre and the team's email. It counts as sent if either has it.
+async function mail(data) {
+  const res = await fetch(`https://formspree.io/f/${cfg().FORMSPREE_FORM_ID}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(25_000) });
+  if (!res.ok) throw new Error('mail ' + res.status);
 }
+export const sendEnquiry = (data) => Promise.any([rpc('send_enquiry', { p: { ...data, source: location.pathname } }, { keepalive: true }), mail(data)]);
+const sendSignup = (data) => Promise.any([rpc('join_newsletter', { p_email: data.email }, { keepalive: true }), mail(data)]);
 
 function wire(form) {
   const status = $('.form-status', form), btn = $('button[type=submit]', form);
@@ -49,7 +43,7 @@ function wire(form) {
     btn.disabled = true; btn.textContent = 'Sending';
     say('');
     try {
-      if (!(await send(form, data))) throw new Error('rejected');
+      await ('newsletter' in form.dataset ? sendSignup(data) : sendEnquiry(data));
       form.reset(); fields.forEach((f) => f.removeAttribute('aria-invalid'));
       say('newsletter' in form.dataset ? 'You’re signed up.' : 'Sent. We’ll reply to the email you gave.');
     } catch {
@@ -59,13 +53,18 @@ function wire(form) {
 }
 
 // Links such as "?service=Website#quote" choose the service without reloading.
-function preselect(params) {
+const guides = [];
+function preselect(params, within) {
   const want = params.get('service');
-  if (!want) return;
-  for (const s of $$('select[name=service]')) { const o = [...s.options].find((x) => x.value === want); if (o) s.value = want; }
+  if (!want) return null;
+  for (const s of $$('select[name=service]')) if ([...s.options].some((x) => x.value === want)) s.value = want;
+  return guides.filter((g) => !within || within.contains(g.box)).find((g) => g.choose(want)) || null;
 }
 export function startForms() {
-  $$('form[data-enquiry], form[data-newsletter]').forEach(wire);
+  for (const f of $$('form[data-enquiry], form[data-newsletter]')) {
+    wire(f);
+    if (f.dataset.enquiry) try { guides.push(guide(f, sendEnquiry)); } catch (e) { console.error(e); f.hidden = false; }
+  }
   preselect(new URLSearchParams(location.search));
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="?service="]');
@@ -74,8 +73,8 @@ export function startForms() {
     if (!target) return;
     e.preventDefault();
     history.pushState(null, '', u);
-    preselect(u.searchParams);
+    const g = preselect(u.searchParams, target);
     target.scrollIntoView();
-    $('input:not([type=hidden]):not([name=_gotcha])', target)?.focus({ preventScroll: true });
+    if (g && !g.box.hidden) g.focus(); else $('input:not([type=hidden]):not([name=_gotcha])', target)?.focus({ preventScroll: true });
   });
 }

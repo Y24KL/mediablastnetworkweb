@@ -29,6 +29,8 @@ main{margin-left:var(--side);padding:2rem clamp(1rem,3vw,3rem) 4rem;max-width:ca
 .panel{padding:1.5rem;background:#fff;border:1px solid var(--line);margin-bottom:1.25rem;min-width:0}.panel>h2{margin-bottom:1rem}
 .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1rem}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start}.two>.panel{margin:0}.biz.two{align-items:stretch}.two>.panel:has(.rows),.two>.setup,.two>.none{grid-column:1/-1}.two + *{margin-top:1.25rem}
+.setup ol{display:grid;gap:1.25rem;max-width:44rem;margin-top:1.25rem;padding-left:1.4rem}.setup li::marker{font-weight:700;color:var(--indigo)}.setup .field{margin:.75rem 0;max-width:24rem}.setup textarea{width:100%;margin-top:.5rem;font:13px/1.45 ui-monospace,monospace}
+.said{padding:1rem 0;border-bottom:1px solid var(--line)}.said p{overflow-wrap:anywhere}.said .acts{margin-top:.5rem}
 .setup p{max-width:44rem}.setup p + p{margin-top:.75rem}
 .edit{display:grid;gap:1rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}
 .field{min-width:0}.field label{display:block;font-weight:700;margin-bottom:.3rem}.opt{font-weight:500;color:var(--slate)}

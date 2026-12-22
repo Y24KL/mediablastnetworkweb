@@ -1,4 +1,5 @@
-// One enquiry form, five variants. Field names match backend-module/schema.js.
+// One enquiry form, five variants. This is the plain version, for browsers without
+// JavaScript. assets/js/brief.js guides everyone else; its services (flows.js) must match the ones here.
 const variants = {
   production: { title: 'Production enquiry', button: 'Request a quote', details: 'What are you making, and who is it for?',
     services: ['Photography', 'Videography', 'Social and digital content', 'Motion graphics and animation', 'Red carpet, 360 booth or activation', 'Something else'], date: 'Shoot or delivery date', place: 'Location' },

@@ -1,17 +1,7 @@
 // Live viewer numbers. Browsers, group sizes and people are kept apart on purpose.
-import { el, biz, cfg, when } from './api.js';
+import { el, when } from './api.js';
+import { biz } from './records.js';
 const ACTIVE = 45_000;
-async function read() {
-  if (cfg.BUSINESS_API) return biz('/viewing');
-  const get = async (q) => {
-    let r; try { r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}` }, signal: AbortSignal.timeout(15_000) }); } catch { throw new Error('The viewer database can’t be reached. Its Supabase project may be paused or deleted. The live player still works without it.'); }
-    if (!r.ok) throw new Error(`The viewer database refused the request (${r.status}).`);
-    return r.json();
-  };
-  const sessions = await get('stream_sessions?select=*&order=started_at.desc&limit=11');
-  const viewers = sessions[0] ? await get(`stream_viewers?select=id,name,group_size,joined_at,last_seen,left_at&session_id=eq.${encodeURIComponent(sessions[0].id)}&order=joined_at.desc`) : [];
-  return { sessions, viewers };
-}
 export function startViewing(root) {
   const box = el('div', {}), stamp = el('span', { class: 'hint' });
   const btn = el('button', { class: 'mini', type: 'button', text: 'Refresh', onclick: draw });
@@ -19,7 +9,7 @@ export function startViewing(root) {
   async function draw() {
     btn.disabled = true;
     try {
-      const { sessions, viewers } = await read(), now = Date.now();
+      const { sessions, viewers } = await biz('/viewing'), now = Date.now();
       if (!sessions.length) box.replaceChildren(el('p', { class: 'none', text: 'No broadcast has been counted yet. Numbers appear when someone opens the live page.' }));
       else {
         const s = sessions[0], open = !s.ended_at, on = viewers.filter((v) => open && !v.left_at && now - new Date(v.last_seen) < ACTIVE), size = (l) => l.reduce((t, v) => t + (v.group_size || 1), 0);

@@ -3,6 +3,7 @@ import { networkContent } from './content.js';
 import { startMotion, animate, calm, settle, OUT } from './motion.js';
 import { startForms } from './forms.js';
 import { startAds } from './ads.js';
+import { startWelcome } from './welcome.js';
 
 function header() {
   const top = $('.top'), nav = $('#nav'), burger = $('.burger');
@@ -112,6 +113,6 @@ function applyLive(c) {
 }
 
 $$('[data-year]').forEach((n) => { n.textContent = new Date().getFullYear(); });
-header(); player(); tabs(); startForms(); startAds();
+header(); player(); tabs(); startForms(); startAds(); startWelcome();
 startMotion();
 networkContent().then(applyLive);

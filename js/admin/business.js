@@ -1,10 +1,10 @@
 // Enquiries, clients, projects, money and advertising. Lists and forms are
-// built from the schema the server sends, so the two cannot drift apart.
-import { $, el, biz, status, sayer, imageField, ask, dirty, track, when, naira } from './api.js';
+// built from schema.js, which also checks the answers.
+import { $, el, status, sayer, imageField, ask, dirty, track, when, naira } from './api.js';
 import { safeUrl } from '../../assets/js/dom.js';
-let S = null, names = new Map(), id = 0;
-export const load = async () => (S ||= await biz('/schema'));
-export const paymentsMode = () => S?.payments;
+import { biz, paymentsMode } from './records.js';
+import { ENTITIES, PIPELINE } from './schema.js';
+const S = { entities: ENTITIES, pipeline: PIPELINE, payments: 'off' }; let names = new Map(), id = 0;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (s) => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s;
 const wait = () => el('p', { class: 'none', text: 'Loading.' });
@@ -91,7 +91,6 @@ async function exportCsv(entity) {
 
 export async function list(root, entity) {
   root.replaceChildren(wait());
-  try { await load(); } catch (e) { return root.replaceChildren(oops(e)); }
   const def = S.entities[entity], box = el('div', {}, wait()), st = status(), say = sayer(st), PAGE = 50;
   let offset = 0, board = entity === 'enquiries' && localStorage.getItem('mb_board') !== 'off', run = 0;
   const q = el('input', { type: 'search', 'aria-label': `Search ${entity}`, placeholder: 'Search', oninput: () => { clearTimeout(q.t); q.t = setTimeout(() => { offset = 0; draw(); }, 250); } });
@@ -132,16 +131,16 @@ function money(root, data) {
     el('dl', { class: 'figures' }, [['Amount', row.amount], ['Received', received], ['Balance', balance]].map(([t, v]) => el('div', {}, el('dt', { text: t }), el('dd', {}, el('b', { text: naira(v, row.currency) }))))),
     payments.length ? table('payments', payments, ['reference', 'amount', 'method', 'status', 'paid_at']) : null,
     ...payments.filter((p) => p.status === 'Pending').map((p) => el('button', { class: 'mini', type: 'button', text: `Check ${p.reference.slice(0, 12)} with Paystack`, onclick: async (e) => { e.target.disabled = true; try { const r = await biz(`/payments/${p.id}/check`, { method: 'POST', body: {} }); if (r.status !== 'Pending') return root.reload(); say('Paystack has not received this payment yet.'); } catch (x) { say(x.message, true); } e.target.disabled = false; } })),
-    balance > 0 && row.status !== 'Void' ? el('div', { class: 'pay' }, f('Amount to collect', amt), S.payments === 'off' ? el('p', { class: 'hint', text: 'Card links are off until a Paystack key is added to the server. You can still record transfers and cash.' }) : go, out, el('div', { class: 'edit grid' }, f('Paid by', how), f('Bank or receipt reference', refi), f('Date received', onDay)), rec) : null, st);
+    balance > 0 && row.status !== 'Void' ? el('div', { class: 'pay' }, f('Amount to collect', amt), S.payments === 'off' ? el('p', { class: 'hint', text: 'Card links are off until Paystack is connected. You can still record transfers and cash.' }) : go, out, el('div', { class: 'edit grid' }, f('Paid by', how), f('Bank or receipt reference', refi), f('Date received', onDay)), rec) : null, st);
 }
 const clean = (n) => { [...n.childNodes].forEach((c) => c.nodeType === 3 && c.remove()); return n; };
 
 export async function record(root, entity, rid, preset) {
   root.replaceChildren(wait());
-  try { await load(); } catch (e) { return root.replaceChildren(oops(e)); }
   const def = S.entities[entity], back = el('a', { class: 'back', href: href(entity), text: `All ${{ portfolio: 'project stories', sponsorships: 'sponsorship' }[entity] || entity}` });
   if (rid === 'new') return root.replaceChildren(back, el('section', { class: 'panel' }, el('h2', { text: `Add ${an(def.one)}` }), recordForm(entity, null, preset, (r) => { location.hash = href(entity, r.id); })));
   let data; try { data = await biz(`/${entity}/${rid}`); } catch (e) { return root.replaceChildren(back, oops(e)); }
+  if (entity === 'invoices') S.payments = await paymentsMode();
   root.reload = () => record(root, entity, rid);
   const { row, timeline } = data, st = status(), say = sayer(st);
   const note = el('textarea', { id: 'note', rows: 3, maxlength: 4000 });

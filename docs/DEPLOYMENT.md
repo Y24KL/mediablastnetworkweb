@@ -1,12 +1,14 @@
 # Deployment
 
-The public address is `https://mediablastnetwork.com`, on cPanel (Namecheap). The API runs separately on Render.
+The public address is `https://mediablastnetwork.com`, on cPanel (Namecheap). The database is Supabase project `fuiwasujyhmdrccattvz`.
 
-**cPanel.** `cd tools && npm run package` makes `dist/mediablast-site.zip`. Download a backup of the domain's folder, move the old site files into a folder outside it, then upload and extract the ZIP there. Leave `.htaccess`, `.well-known` and `cgi-bin` where they are. Nothing on cPanel updates by itself: repeat this after each change.
+**cPanel.** `cd tools && npm run package` makes `dist/mediablast-site.zip`. Download a backup of the domain's folder, then upload the ZIP there and extract it over the old files. Leave `.htaccess`, `.well-known` and `cgi-bin` where they are. Nothing on cPanel updates by itself: repeat this after each change.
 
-**Render.** The copy at `mediablastnetworkweb.onrender.com` publishes `main` automatically, so **merging to `main` makes that copy public**. Its pages name mediablastnetwork.com as the main address.
+**Render.** The copy at `mediablastnetworkweb.onrender.com` publishes `main` automatically, so **merging to `main` makes that copy public**.
 
-The domain needs a valid certificate (cPanel, SSL/TLS Status, AutoSSL), and its address must be in the API's `CORS_ORIGIN`, or stories and programmes will not load.
+**Database, once.** Open `/admin/login.html` on the site and follow the steps shown there: make a login in Supabase, copy the setup script, run it in the SQL editor. The steps disappear when it has worked. Run the script again after an update to `supabase/setup.sql`; it never deletes records.
+
+The domain needs a valid certificate (cPanel, SSL/TLS Status, AutoSSL).
 
 ## Before publishing
 
@@ -14,21 +16,21 @@ The domain needs a valid certificate (cPanel, SSL/TLS Status, AutoSSL), and its 
 - [ ] Confirm the credits on Our Work
 - [ ] Approve the vision, mission and values wording, sponsorship packages and livestream options. They are drafts
 - [ ] Have the privacy, terms, cookies and advertising pages checked by a lawyer
-- [ ] Check the Formspree plan allows enough messages. All forms use it until the business service is on
+- [ ] Check the Formspree plan allows enough messages. Every form is emailed through it as well as saved
 
 ## Works as soon as it is published
 
-All public pages, live TV, video, news, Specials, enquiry forms, newsletter through Formspree, and the content editors in the admin.
+All public pages, live TV, every episode, guided enquiry forms and newsletter by email, and the spoken welcome.
 
-## Needs more work first
+## Needs one more step
 
 | Feature | Needs |
 |---|---|
-| Keeping content edits | A persistent disk or database for the API |
-| Viewer counts | Supabase is back online. Open Live TV once after publishing and check the count in the admin |
-| Enquiry pipeline, clients, bookings, sponsorship, campaigns, invoices, reports | `backend-module/README.md`, steps 1 to 7 |
-| Card payments | The same, plus Paystack keys and `docs/PAYMENTS.md` |
+| Business Centre, live comments, viewer counts, editing content, saved enquiries | The database step above |
+| Card payments | Paystack keys and `docs/PAYMENTS.md` |
 | Media kit with audience figures | Real, verified numbers |
+
+The old Specials site and API are no longer used by this site. Turn them off only after the Business Centre works.
 
 ## After publishing
 

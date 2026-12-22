@@ -18,7 +18,7 @@
 <header class="bar"><button id="menuBtn" type="button" aria-expanded="false" aria-controls="side">Menu</button><a class="mark" href="#overview"><img src="../assets/img/mark-white.webp" width="64" height="38" alt=""><span>Business Centre</span></a><span id="adminEmail"></span><a href="../index.html" target="_blank" rel="noopener">View website</a><button id="logoutBtn" type="button">Log out</button></header>
 <nav class="side" id="side" aria-label="Business Centre">
 <ul><li><a href="#overview">Overview</a></li></ul>
-<h2>Publishing</h2><ul><li><a href="#content">Content</a></li><li><a href="#live-tv">Live TV</a></li><li><a href="#programmes">Programmes</a></li><li><a href="#news">News</a></li><li><a href="#specials">Specials</a></li></ul>
+<h2>Publishing</h2><ul><li><a href="#content">Content</a></li><li><a href="#live-tv">Live TV</a></li><li><a href="#programmes">Programmes</a></li><li><a href="#news">News</a></li><li><a href="#episodes">Episodes</a></li><li><a href="#comments">Live comments</a></li></ul>
 <h2>Clients</h2><ul><li><a href="#enquiries">Enquiries</a></li><li><a href="#clients">Clients</a></li><li><a href="#projects">Projects</a></li><li><a href="#bookings">Bookings</a></li></ul>
 <h2>Money</h2><ul><li><a href="#payments">Payments and invoices</a></li><li><a href="#subscriptions">Subscriptions</a></li><li><a href="#sponsorship">Sponsorship</a></li><li><a href="#ad-campaigns">Ad campaigns</a></li><li><a href="#reports">Analytics and reports</a></li></ul>
 <h2>Audience</h2><ul><li><a href="#tech-portfolio">Tech portfolio</a></li><li><a href="#newsletter">Newsletter</a></li></ul>
@@ -30,7 +30,8 @@
 <section data-module="live-tv" hidden><h1 tabindex="-1">Live TV</h1><div class="slot two"></div><div id="viewing"></div></section>
 <section data-module="programmes" hidden><h1 tabindex="-1">Programmes</h1><div class="slot"></div></section>
 <section data-module="news" hidden><h1 tabindex="-1">News</h1><div class="slot"></div></section>
-<section data-module="specials" hidden><h1 tabindex="-1">Specials</h1><div class="slot two"></div></section>
+<section data-module="episodes" hidden><h1 tabindex="-1">Episodes</h1><p class="lead">The Specials page already shows the videos on your YouTube channel. Add new ones here and they appear first.</p><div class="slot"></div></section>
+<section data-module="comments" hidden><h1 tabindex="-1">Live comments</h1><p class="lead">What viewers write beside the player on the live page.</p><div id="comment-list"></div><div class="slot"></div></section>
 <section data-module="enquiries" hidden><h1 tabindex="-1">Enquiries</h1><div class="biz"></div></section>
 <section data-module="clients" hidden><h1 tabindex="-1">Clients</h1><div class="biz"></div></section>
 <section data-module="projects" hidden><h1 tabindex="-1">Projects</h1><div class="biz"></div></section>
@@ -42,7 +43,7 @@
 <section data-module="reports" hidden><h1 tabindex="-1">Analytics and reports</h1><p class="lead">Money received, enquiries and campaign results. Live viewing numbers are under <a href="#live-tv">Live TV</a>.</p><div class="biz two"></div></section>
 <section data-module="tech-portfolio" hidden><h1 tabindex="-1">Tech portfolio</h1><div class="biz"></div></section>
 <section data-module="newsletter" hidden><h1 tabindex="-1">Newsletter</h1><div class="biz"></div></section>
-<section data-module="settings" hidden><h1 tabindex="-1">Settings</h1><section class="panel"><h2>Services</h2><dl class="facts" id="services"></dl></section><section class="panel"><h2>Login</h2><p>The admin email and password are set on the server, as ADMIN_EMAIL and ADMIN_PASSWORD. Change them there and restart the server. Logins last 12 hours.</p></section><section class="panel"><h2>Other accounts</h2><ul class="lines"><li><a href="https://formspree.io/forms" target="_blank" rel="noopener">Formspree</a> Website enquiries until the business service is on</li><li><a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a> Channel videos and audience numbers</li></ul></section></section>
+<section data-module="settings" hidden><h1 tabindex="-1">Settings</h1><section class="panel"><h2>Services</h2><dl class="facts" id="services"></dl></section><section class="panel"><h2>Change your password</h2><form id="passForm" class="edit" novalidate><div class="field"><label for="p1">New password</label><input type="password" id="p1" name="password" autocomplete="new-password" required></div><div class="field"><label for="p2">Type it again</label><input type="password" id="p2" name="again" autocomplete="new-password" required></div><div class="edit-foot"><button class="btn" type="submit">Change password</button><p class="say" role="status"></p></div></form></section><section class="panel"><h2>Other accounts</h2><ul class="lines"><li><a href="https://formspree.io/forms" target="_blank" rel="noopener">Formspree</a> A copy of every website enquiry, by email</li><li><a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a> Channel videos and audience numbers</li></ul></section></section>
 </main>
 <noscript><p class="none">The Business Centre needs JavaScript.</p></noscript>
 </body>

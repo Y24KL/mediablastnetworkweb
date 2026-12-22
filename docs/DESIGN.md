@@ -35,6 +35,10 @@ Each page answers its question in its own form. Broadcasting is a billing list i
 
 Entering uses `cubic-bezier(.23,1,.32,1)`. Keyboard use never animates. Text and tables never move in. Reduced motion keeps colour and opacity changes and removes movement. Hover movement applies only where there is a real pointer. Scrolling is never taken over.
 
+## Guided forms, comments and voice
+
+Enquiry forms ask one thing at a time and write the visitor's brief as they answer. Every question can be skipped except how to reply. Answers are kept on the visitor's device for a week, and a short form is always one press away. The spoken welcome plays once per visit, never over other sound, and can be turned off in the footer. Browsers hold sound back until the first tap, so it often plays then.
+
 ## Avoid
 
 Labels above headings, gradient text, glass, glow, matching icon cards, hover zoom on pictures, counters, invented numbers, and more than one main button in a group.

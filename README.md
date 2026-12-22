@@ -1,6 +1,6 @@
 # Mediablast Network website
 
-The public site and Business Centre for Mediablast Network. It is plain HTML, CSS and JavaScript, hosted as static files on Render. Content comes from the shared MediaBlast API.
+The public site and Business Centre for Mediablast Network. It is plain HTML, CSS and JavaScript, so any web host can serve it. Content, enquiries, comments and business records live in Supabase.
 
 ## Work on it
 
@@ -19,16 +19,17 @@ npm test
 | `assets/css/site.css`, `assets/js/` | Public styles and scripts |
 | `admin/`, `js/admin/`, `assets/css/admin.css` | Business Centre |
 | `js/config.js` | Public settings. Never put a secret here |
-| `backend-module/` | Business service for the API. Not deployed yet |
+| `data/` | Episodes, programmes, projects and links built into the pages |
+| `supabase/setup.sql` | The whole database: tables, rules and functions. Safe to run again |
+| `supabase/functions/paystack/` | Card payments. Not switched on yet |
 | `tools/` | Build, local server and tests |
 
-The API accepts requests only from the live address, so content shown locally falls back to what is built in.
+If the database cannot be reached, the pages show what is built in and forms are still emailed through Formspree.
 
 ## Documents
 
 - [Audit](docs/AUDIT.md)
 - [Design system](docs/DESIGN.md) and [design resources](docs/DESIGN-RESOURCES.md)
-- [Business service and how to switch it on](backend-module/README.md)
 - [Payments](docs/PAYMENTS.md)
 - [Test results](docs/TESTING.md)
 - [Deployment](docs/DEPLOYMENT.md)

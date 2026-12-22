@@ -1,25 +1,22 @@
-import { $, el, cfg, token, logout, api, dirty, ask } from './api.js';
+import { $, el, session, logout, standing, changePassword, dirty, ask } from './api.js';
 import { $$ } from '../../assets/js/dom.js';
 import { startContent } from './content.js';
 import { startViewing } from './viewing.js';
+import { startComments } from './comments.js';
+import { setupPanel } from './setup.js';
+import { paymentsMode } from './records.js';
 import * as B from './business.js';
 
-// What each business module does. Shown until the business service is switched on.
 const BUSINESS = {
-  enquiries: ['enquiries', 'Every website enquiry arrives here and moves from New Enquiry to Completed, with an owner, notes and a timeline.'],
-  clients: ['clients', 'One record per client, with their projects, bookings, quotes and invoices together.'],
-  projects: ['projects', 'Production and software work, with dates, value and a project lead.'],
-  bookings: ['bookings', 'Shoots, livestreams and consultations by date, with crew and location.'],
-  sponsorship: ['sponsorships', 'Agreements, programmes, dates, logos, deliverables and renewal reminders.'],
-  'ad-campaigns': ['campaigns', 'Website adverts with artwork, placement and dates. Views and clicks are counted.'],
-  'tech-portfolio': ['portfolio', 'Project stories for the Our Work page. Each one needs the client’s agreement before it can be shown.'],
-  payments: ['invoices', 'Quotes, deposits, balances and invoices, with Paystack links and recorded transfers.', [['invoices', 'Invoices'], ['quotes', 'Quotes'], ['payments', 'Payments received']]],
-  subscriptions: ['subscriptions', 'Hosting, maintenance, retainers, licences and memberships, with the next invoice date.'],
-  newsletter: ['subscribers', 'Everyone who signed up on the website.'],
+  enquiries: ['enquiries'], clients: ['clients'], projects: ['projects'], bookings: ['bookings'], sponsorship: ['sponsorships'], 'ad-campaigns': ['campaigns'], 'tech-portfolio': ['portfolio'],
+  payments: ['invoices', [['invoices', 'Invoices'], ['quotes', 'Quotes'], ['payments', 'Payments received']]], subscriptions: ['subscriptions'], newsletter: ['subscribers'],
 };
-const notReady = (text) => el('section', { class: 'panel setup' }, el('h2', { text: 'Not switched on yet' }), el('p', { text }), el('p', { text: 'The screens are ready, but they need the business service on your server and a database to keep records in. No example data is shown here, because it could be mistaken for real clients or income.' }), el('p', { text: 'To switch it on, follow backend-module/README.md, then set BUSINESS_API to true in js/config.js.' }), el('p', {}, 'Until then, website enquiries and newsletter sign-ups go to ', el('a', { href: 'https://formspree.io/forms', target: '_blank', rel: 'noopener', text: 'your Formspree inbox' }), '.'));
 
 async function start() {
+  // Nothing loads until the database says who this is.
+  let is; try { is = await standing(); } catch (e) { return $('#main-area').replaceChildren(el('section', { class: 'panel' }, el('h1', { text: 'We can’t reach the database' }), el('p', { text: e.message }), el('button', { class: 'btn', type: 'button', text: 'Try again', onclick: () => location.reload() }))); }
+  if (is === 'no') return logout('not-admin');
+  if (is === 'setup') { $('.side').hidden = true; $('#menuBtn').hidden = true; $('#logoutBtn').addEventListener('click', () => logout()); return $('#main-area').replaceChildren(setupPanel()); }
   const mods = $$('[data-module]'), links = $$('.side a[href^="#"]'), slot = (n) => $(`[data-module="${n}"] .slot`);
   $('#logoutBtn').addEventListener('click', async () => { if (!dirty.size || await ask('Log out without saving?', 'Changes you have not saved will be lost.', 'Log out')) { dirty.clear(); logout(); } });
   const menu = $('#menuBtn'), side = $('.side');
@@ -47,37 +44,38 @@ async function start() {
     shut(); scrollTo(0, 0); if (!first) $('h1', mod).focus({ preventScroll: true }); first = false;
     const b = BUSINESS[mod.dataset.module], root = $('.biz', mod);
     if (b) {
-      if (!cfg.BUSINESS_API) return root.childElementCount || root.append(notReady(b[1]));
-      const en = b[0] === entity || b[2]?.some(([e]) => e === entity) ? entity : b[0];
-      if (b[2]) $$('.subtabs a', mod).forEach((a) => (a.hash.endsWith('/' + en) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const en = b[0] === entity || b[1]?.some(([e]) => e === entity) ? entity : b[0];
+      if (b[1]) $$('.subtabs a', mod).forEach((a) => (a.hash.endsWith('/' + en) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       if (!id) return B.list(root, en);
       let preset; if (id === 'new') { try { preset = JSON.parse(sessionStorage.getItem('mb_preset')); } catch { /* none */ } sessionStorage.removeItem('mb_preset'); }
       return B.record(root, en, id, preset);
     }
     if (!root) return;
-    if (!cfg.BUSINESS_API) return root.childElementCount || root.append(notReady(mod.dataset.module === 'overview' ? 'Enquiries, bookings, money and renewals will be summarised here.' : 'Income by month and by revenue stream, enquiries by service, and campaign views and clicks.'));
     return mod.dataset.module === 'overview' ? B.overview(root) : B.reports(root);
   }
-  for (const [name, [, , tabs]] of Object.entries(BUSINESS)) if (tabs && cfg.BUSINESS_API) $(`[data-module="${name}"] .biz`).before(el('nav', { class: 'subtabs', 'aria-label': 'Payments and invoices' }, tabs.map(([e, t]) => el('a', { href: `#${name}/${e}`, text: t }))));
+  for (const [name, [, tabs]] of Object.entries(BUSINESS)) if (tabs) $(`[data-module="${name}"] .biz`).before(el('nav', { class: 'subtabs', 'aria-label': 'Payments and invoices' }, tabs.map(([e, t]) => el('a', { href: `#${name}/${e}`, text: t }))));
   addEventListener('hashchange', route);
   route();
 
-  api('/api/auth/me').then((d) => { $('#adminEmail').textContent = d.email; }, () => {});
-  startViewing($('#viewing'));
+  $('#adminEmail').textContent = session()?.email || '';
+  startViewing($('#viewing')); startComments($('#comment-list')); settings();
   const facts = $('#site-facts'), c = await startContent(slot);
-  const line = (h, t, text) => el('li', {}, el('a', { href: h, text: t }), ` ${text}`);
-  if (!c.network) return facts.replaceChildren(el('p', { class: 'none is-bad', text: 'The website content could not be loaded. Reload the page in a minute.' }));
-  const n = c.network, few = (all, real, one) => (real.length ? `${real.length} on the website${all.length > real.length ? `, ${all.length - real.length} samples hidden` : ''}` : all.length ? `Only sample ${one} so far. The website hides them until you replace them.` : 'None yet');
-  facts.replaceChildren(el('ul', { class: 'lines' },
-    line('#live-tv', 'Live TV', n.live?.status === 'live' ? `On air: ${n.live.streamTitle || 'no title'}` : 'Off air'), line('#news', 'News', few(n.news || [], c.realNews(n), 'stories')), line('#programmes', 'Programmes', few(n.programs || [], c.realProgrammes(n), 'programmes')),
-    c.specials && line('#specials', 'Specials', few(c.specials.gallery || [], c.realGallery(c.specials), 'episodes'))));
-  settings();
-  async function settings() {
-    const rows = [['Website content', 'Connected'], ['Business service', cfg.BUSINESS_API ? 'Checking' : 'Off'], ['Card payments', cfg.BUSINESS_API ? 'Checking' : 'Off']];
-    if (cfg.BUSINESS_API) try { const s = await B.load(); rows[1][1] = s.storage === 'supabase' ? 'Connected to Supabase' : 'Connected to a local test store'; rows[2][1] = { off: 'Off. Add a Paystack key to the server.', test: 'Test mode. No real money moves.', live: 'Live' }[s.payments]; } catch (e) { rows[1][1] = e.message; rows[2][1] = 'Unknown'; }
-    $('#services').replaceChildren(...rows.map(([t, v]) => el('div', {}, el('dt', { text: t }), el('dd', { text: v }))));
+  if (!c) return facts.replaceChildren(el('p', { class: 'none is-bad', text: 'Some website content could not be loaded. Reload the page in a minute.' }));
+  const line = (h, t, text) => el('li', {}, el('a', { href: h, text: t }), ` ${text}`), few = (l) => (l.length ? `${l.length} on the website` : 'None added yet');
+  facts.replaceChildren(el('ul', { class: 'lines' }, line('#live-tv', 'Live TV', c.live?.status === 'live' ? `On air: ${c.live.streamTitle || 'no title'}` : 'Off air'), line('#news', 'News', few(c.news)), line('#programmes', 'Programmes', few(c.programme)), line('#episodes', 'Episodes', c.episode.length ? `${c.episode.length} added by you, as well as the channel videos` : 'The channel videos are on the website'), line('#comments', 'Live comments', { open: 'Open', check: 'Open, each one waits for you', off: 'Closed' }[c.comments?.mode] || 'Open')));
+  function settings() {
+    const pay = el('dd', { text: 'Checking' });
+    $('#services').replaceChildren(el('div', {}, el('dt', { text: 'Database' }), el('dd', { text: 'Connected to Supabase' })), el('div', {}, el('dt', { text: 'Card payments' }), pay));
+    paymentsMode().then((m) => { pay.textContent = { off: 'Off. You can still record transfers and cash.', test: 'Test mode. No real money moves.', live: 'Live' }[m] || 'Unknown'; });
+    const form = $('#passForm'), out = $('.say', form);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); const say = (t, bad) => { out.textContent = t; out.classList.toggle('is-bad', !!bad); }, p = form.elements.password.value;
+      if (p.length < 10) return say('Use at least 10 characters.', true);
+      if (p !== form.elements.again.value) return say('The two passwords are not the same.', true);
+      try { await changePassword(p); form.reset(); say('Password changed.'); } catch (x) { say(x.message, true); }
+    });
   }
 }
 
-if (!token()) location.replace('login.html');
+if (!session()) location.replace('login.html');
 else start();

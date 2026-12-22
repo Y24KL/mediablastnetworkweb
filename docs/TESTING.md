@@ -1,20 +1,22 @@
 # Test results, 22 December 2026
 
-Run them with `cd tools && npm install && npm i --no-save playwright && npx playwright install chromium && npm test`. Tests replace every outside service, so no real entries are sent.
+Site: `cd tools && npm install && npm i --no-save playwright && npx playwright install chromium && npm test`. Database and Business Centre: `POSTGREST=/path/to/postgrest node --test supabase/tests/`, which needs Postgres 16. Tests replace every outside service, so no real entries are sent.
 
-**16 of 16 site tests pass, and 13 of 13 for the business service.** They cover:
+**22 of 22 site tests and 20 of 20 database and Business Centre tests pass.** They cover:
 
 - All 21 pages at 1440, 1024, 768, 390 and 320px: no sideways scrolling and no console errors
 - All 21 pages with axe, desktop and phone: no WCAG A or AA problems and no best-practice problems
 - Links, anchors and images; titles and descriptions
 - Desktop menu by mouse and keyboard, phone menu, focus return
-- Forms: mistakes, failure, success, and the business service path
-- News search, hostile content shown as text, content service offline
-- Video dialog, reduced motion, payment status page, admin sign-in guard
+- Guided forms: every service in every division, mistakes, sending to both places, one or both places failing, kept drafts, the short form
+- Live comments: posting, refused links, closed, hostile text shown as text
+- Episodes: all 200 listed, filters, search, added ones first
+- Spoken welcome: once per visit, never over a video, off switch
+- News search, content service offline, video dialog, reduced motion, payment status page
+- Database rules: what visitors, other accounts and the admin can and cannot do, payments verified and repeated safely
+- Business Centre in a real browser on a local copy of the database: sign-in, setup steps, every section, enquiries, episodes, comments, expired logins
 
-Also checked by hand-written scripts: the Business Centre against a local API (enquiry to client to invoice to part payment, campaigns, reports, deleting, leaving unsaved work), and the real broadcast playing at 1920px wide.
-
-## Lighthouse, local server
+## Lighthouse, local server (measured before the December update)
 
 | Page | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
@@ -28,4 +30,4 @@ The home page on a phone fell from 8.0 MB to 0.8 MB. The missing best-practice p
 
 ## Not tested
 
-Real iPhones and Android phones, Safari and Firefox, real Paystack payments, saving to the real Supabase project (only reading was checked), real Formspree delivery, and the site at its public address.
+Real iPhones and Android phones, Safari and Firefox, real Paystack payments, the setup script on the real Supabase project, picture uploads to real storage, real Formspree delivery, and the site at its public address.

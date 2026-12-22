@@ -34,7 +34,7 @@ function arrivals() {
     kids.forEach((k) => { k.style.opacity = '0'; });
     inView(g, () => {
       settle(animate(kids, { opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0px)'] }, { duration: 0.5, ease: OUT, delay: (n) => GAPS[n] ?? 0.14 }), kids, 'opacity', 'transform');
-    }, { amount: 0.08 });
+    }, { amount: 'some', margin: '0px 0px -8% 0px' }); // a share of the height would never be reached on a long list
   }
 }
 

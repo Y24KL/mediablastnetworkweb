@@ -5,12 +5,14 @@ const say = (title, text, retry) => { $('#pay-title').textContent = title; $('#p
 
 async function check() {
   if (!/^MBN-[0-9a-f]{24}$/.test(ref)) return say('We can’t find that payment', 'Open the link in your payment email, or call us with your invoice number.');
-  if (!cfg.BUSINESS_API || !cfg.API_BASE) return say('Online payments aren’t open yet', 'Call us and we’ll tell you how to pay your invoice.');
   try {
-    const res = await fetch(`${cfg.API_BASE}/api/payments/${ref}/status`, { signal: AbortSignal.timeout(30_000) });
+    const res = await fetch(`${cfg.SUPABASE_URL}/functions/v1/paystack`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY }, body: JSON.stringify({ action: 'status', reference: ref }), signal: AbortSignal.timeout(30_000) });
+    const body = await res.json().catch(() => null);
+    // A 404 without our own message means the payment service has not been installed.
+    if (res.status === 404 && !body?.error) return say('Online payments aren’t open yet', 'Call us and we’ll tell you how to pay your invoice.');
     if (res.status === 404) return say('We can’t find that payment', 'Open the link in your payment email, or call us with your invoice number.');
     if (!res.ok) throw new Error(String(res.status));
-    const p = await res.json();
+    const p = body;
     const amount = new Intl.NumberFormat('en-NG', { style: 'currency', currency: p.currency }).format(p.amount / 100);
     $('#pay-facts').replaceChildren(...[['Amount', amount], ['Reference', p.reference]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
     $('#pay-facts').hidden = false;

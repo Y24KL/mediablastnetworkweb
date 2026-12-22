@@ -2,6 +2,7 @@ import { $, el, safeUrl, youTubeId } from './dom.js';
 import { networkContent } from './content.js';
 import { trackJoin } from './viewers.js';
 import { animate, calm, EASE } from './motion.js';
+import './comments.js';
 
 const screen = $('#media-container'), gate = $('#live-gate'), note = $('#gate-note');
 const nameBox = $('#viewer-name'), count = $('#viewer-count'), status = $('#live-status'), statusText = $('#live-status-text');
