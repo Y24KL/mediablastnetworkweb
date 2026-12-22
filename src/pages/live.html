@@ -1,0 +1,33 @@
+<!--meta {"title":"Live TV","description":"Watch the Mediablast Network live broadcast in your browser.","head":"dark","scripts":["live"]} -->
+<section class="live">
+<div class="wrap">
+<div class="live-screen" id="media-container">
+<div class="live-gate" id="live-gate">
+{{img:scene-wide||100vw|eager}}
+<div class="live-card">
+<h1 id="stream-title">Live TV</h1>
+<p id="gate-note">Checking the broadcast.</p>
+<form id="viewer-form">
+<div class="field"><label for="viewer-name">Your name <span class="opt">(optional)</span></label><input id="viewer-name" name="viewer" autocomplete="name" maxlength="80"></div>
+<div class="field"><label for="viewer-count">People watching with you</label><div class="stepper"><button type="button" id="step-down" aria-label="One fewer">{{icon:minus}}</button><input type="number" id="viewer-count" value="1" min="1" max="5000" inputmode="numeric"><button type="button" id="step-up" aria-label="One more">{{icon:plus}}</button></div></div>
+<div class="acts"><button class="btn" type="submit" id="join-stream-btn">Start watching</button><button class="btn btn-line" type="button" id="skip-link">Watch without a name</button></div>
+</form>
+<p class="form-note">If you share a name and group size, our team uses them to count the audience. <a href="privacy.html#viewers">How we use this</a></p>
+</div>
+</div>
+</div>
+<div class="live-bar">
+<p class="live-status" id="live-status" role="status"><span class="tally" aria-hidden="true"></span><span id="live-status-text">Checking the broadcast</span></p>
+<p class="live-now" id="live-now"></p>
+<div class="live-acts"><button class="link" type="button" id="share-live">Share</button><button class="link" type="button" id="reload-live" hidden>Reload the stream</button></div>
+</div>
+</div>
+</section>
+<div class="wrap" data-ad-slot="live-below" hidden></div>
+<section class="band" aria-labelledby="lm">
+<div class="wrap">
+<div class="row-head"><h2 id="lm">More to watch</h2><a class="link" href="programs.html">All programmes</a></div>
+{{list:latest}}
+</div>
+</section>
+<section class="closer"><div class="wrap closer-in"><h2>Your event could be here</h2><div><p class="lede">We stream conferences, services, launches and ceremonies.</p><div class="acts"><a class="btn" href="media-production.html#livestream">Get a livestream quote</a><a class="btn btn-line" href="advertise.html#sponsorship">Sponsor a broadcast</a></div></div></div></section>

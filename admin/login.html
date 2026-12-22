@@ -1,39 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Login — MediaBlast Network</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | Mediablast Business Centre</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" href="../image/MEDIA BLAST.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../admin.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10172B">
+<link rel="icon" type="image/png" href="../assets/img/favicon-64.png">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<script src="../js/config.js" defer></script>
+<script type="module" src="../js/admin/login.js"></script>
 </head>
-<body class="admin-body">
-
-<div class="admin-login-wrap">
-  <div class="admin-card">
-    <img src="../image/MEDIA BLAST.png" alt="MediaBlast logo" class="mark">
-    <h1 class="section-heading" style="text-align:center;">Admin Portal</h1>
-    <p class="section-sub" style="text-align:center;margin:0 0 1.6rem;font-size:.9rem;">Sign in to manage MediaBlast Network and MediaBlast Specials.</p>
-
-    <form id="loginForm" novalidate>
-      <div class="form-row">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required autocomplete="username">
-      </div>
-      <div class="form-row">
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required autocomplete="current-password">
-      </div>
-      <button type="submit" class="btn btn-net" style="width:100%;">Sign In</button>
-      <div class="form-status" id="loginStatus"></div>
-    </form>
-  </div>
-</div>
-
-<script src="../js/config.js"></script>
-<script src="../js/admin-login.js"></script>
+<body class="login">
+<main>
+<img src="../assets/img/logo.webp" width="150" height="120" alt="Mediablast Network">
+<h1>Business Centre</h1>
+<p>Sign in to manage Mediablast Network and Mediablast Specials.</p>
+<form id="loginForm" novalidate>
+<div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="username"></div>
+<div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
+<button type="submit" class="btn">Sign in</button>
+<p class="say" id="loginStatus" role="alert"></p>
+</form>
+<a class="link" href="../index.html">Back to the website</a>
+</main>
 </body>
 </html>

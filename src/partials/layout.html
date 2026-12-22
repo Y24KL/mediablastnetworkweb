@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Built from src/ by tools/build.mjs. Edit the source, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{robots}}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com; worker-src 'self' blob:; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#10172B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mediablast Network">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{ogimage}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+{{preload}}
+<link rel="stylesheet" href="assets/css/site.css">
+{{jsonld}}
+<script src="js/config.js" defer></script>
+<script type="module" src="assets/js/main.js"></script>
+{{scripts}}
+</head>
+<body class="page-{{page}}" data-head="{{head}}">
+<a class="skip" href="#main">Skip to content</a>
+{{header}}
+<main id="main" tabindex="-1">
+{{content}}
+</main>
+{{footer}}
+</body>
+</html>

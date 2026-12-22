@@ -1,0 +1,12 @@
+{
+  "name": "mediablast-business-module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enquiries, clients, sponsorship, campaigns, bookings and payments for the MediaBlast API",
+  "type": "module",
+  "main": "index.js",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=18" },
+  "peerDependencies": { "express": "^4.19.2" },
+  "devDependencies": { "express": "4.22.1" }
+}
