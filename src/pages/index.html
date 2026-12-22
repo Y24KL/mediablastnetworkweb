@@ -1,0 +1,95 @@
+<!--meta {"title":"Mediablast Network | Broadcast, production and technology","description":"Mediablast Network broadcasts live television, produces film and events, and builds websites, apps and software. Watch live or request a quote.","head":"dark","scripts":["home"],"preload":"<link rel=\"preload\" as=\"image\" href=\"assets/img/hero-poster.webp\" media=\"(min-width: 721px)\"><link rel=\"preload\" as=\"image\" href=\"assets/img/hero-poster-720.webp\" media=\"(max-width: 720px)\">"} -->
+<section class="hero">
+<div class="hero-pic" id="hero-pic">
+<picture><source media="(max-width: 720px)" srcset="assets/img/hero-poster-720.webp"><img src="assets/img/hero-poster.webp" width="1280" height="510" alt="A choir on a lit stage in front of a full auditorium, seen from a broadcast camera" fetchpriority="high"></picture>
+<video id="hero-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/hero-loop.mp4"></video>
+<button class="hero-pause" id="hero-pause" type="button" hidden aria-label="Pause background video"><span class="i-pause">{{icon:pause}}</span><span class="i-play">{{icon:play}}</span></button>
+</div>
+<div class="wrap hero-in">
+<h1 data-field="hero-title">Reaching every world</h1>
+<div class="hero-side">
+<p class="lede" data-field="hero-tagline">We broadcast live television, produce film and events, and build the software behind them.</p>
+<div class="acts"><a class="btn" href="live.html" data-field="hero-cta">Watch live</a><a class="btn btn-line" href="contact.html">Start a project</a></div>
+</div>
+</div>
+<a class="onair" href="live.html" id="onair"><span class="onair-state"><span class="tally" aria-hidden="true"></span><span data-live-state>Live TV</span></span><span class="onair-title" data-live-title>Mediablast Network</span><span class="onair-go">Open the player</span></a>
+</section>
+
+<section class="band switcher" aria-labelledby="sw-h">
+<div class="wrap">
+<h2 id="sw-h">One company, three sources</h2>
+<div class="sw" id="switcher">
+<div class="sw-screen" aria-hidden="true">
+<div class="sw-shot is-on" data-shot="0">{{img:scene-stage||(min-width: 900px) 60vw, 100vw}}</div>
+<div class="sw-shot" data-shot="1">{{img:scene-interview||(min-width: 900px) 60vw, 100vw}}</div>
+<div class="sw-shot" data-shot="2">{{img:work-top||(min-width: 900px) 60vw, 100vw}}</div>
+</div>
+<ul class="sw-keys">
+<li class="is-on" data-key="0"><div class="sw-still">{{img:scene-stage|The choir and stage at a live service|100vw}}</div><h3><a href="broadcasting.html">Media and broadcasting</a></h3><p>Live television, original programmes, news and event broadcasts.</p></li>
+<li data-key="1"><div class="sw-still">{{img:scene-interview|A Mediablast presenter interviewing a guest|100vw}}</div><h3><a href="media-production.html">Creative and production</a></h3><p>Photography, film, multi-camera livestreams and event activations.</p></li>
+<li data-key="2"><div class="sw-still">{{img:work-top|The Testimonies of Praise website|100vw}}</div><h3><a href="technology.html">Technology and digital</a></h3><p>Websites, web and mobile apps, automation and long-term support.</p></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="ch-h">
+<div class="wrap">
+<div class="row-head"><h2 id="ch-h">On the channel</h2><a class="link" href="https://youtube.com/@mediablastnetwork" target="_blank" rel="noopener">All videos on YouTube</a></div>
+{{list:latest}}
+</div>
+</section>
+
+<div class="wrap" data-ad-slot="home-banner" hidden></div>
+
+<section class="air" aria-labelledby="air-h">
+<div class="air-pic" data-cut>{{img:scene-crowd|Singers and choir members performing during a live broadcast|(min-width: 900px) 60vw, 100vw}}</div>
+<div class="wrap air-in">
+<h2 id="air-h">Put your event on air</h2>
+<p class="lede">Conferences, AGMs, church services, launches and award nights. We bring the cameras, the switching, the graphics and the stream.</p>
+<a class="btn" href="media-production.html#livestream">Get a livestream quote</a>
+</div>
+</section>
+
+<section class="band" aria-labelledby="pr-h">
+<div class="wrap">
+<div class="row-head"><h2 id="pr-h">Programmes</h2><a class="link" href="programs.html">See all programmes</a></div>
+{{list:programmes|3}}
+</div>
+</section>
+
+<section class="band dark tech-home" aria-labelledby="te-h">
+<div class="wrap tech-grid">
+<div class="tech-copy">
+<h2 id="te-h">We also build the platforms</h2>
+<p class="lede">This network runs on software we made: the player, the newsroom, the admin and the programme sites. We build the same kind of thing for clients.</p>
+<ul class="ticks"><li>Websites and online shops</li><li>Business, school and church management systems</li><li>Android and iOS apps</li><li>AI assistants and workflow automation</li></ul>
+<a class="btn" href="technology.html">See technology services</a>
+</div>
+<div class="device" id="device">
+<div class="device-web">{{img:work-spec|The Mediablast Specials website|(min-width: 900px) 50vw, 90vw}}</div>
+<div class="device-phone">{{img:work-topm|The Testimonies of Praise site on a phone|200px}}</div>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="ad-h">
+<div class="wrap ad-home">
+<div><h2 id="ad-h">Reach the people watching</h2><p class="lede">Sponsor a programme, an episode or a whole broadcast. Place a campaign beside the stories our audience reads.</p><a class="btn" href="advertise.html">See advertising options</a></div>
+<ul class="plain-list"><li><a href="advertise.html#sponsorship"><b>Sponsorship</b><span>Programmes, episodes, segments and livestreams</span></a></li><li><a href="advertise.html#placements"><b>Website placements</b><span>Home, news, programme and video positions</span></a></li><li><a href="advertise.html#content"><b>Sponsored content</b><span>Articles, interviews and product features, always labelled</span></a></li><li><a href="partnerships.html"><b>Partnerships</b><span>Event media, licensing and long-term work</span></a></li></ul>
+</div>
+</section>
+
+<section class="band news-home" id="home-news" aria-labelledby="nw-h" hidden>
+<div class="wrap">
+<div class="row-head"><h2 id="nw-h">From the newsroom</h2><a class="link" href="news.html">All stories</a></div>
+<div class="stories" id="home-stories"></div>
+</div>
+</section>
+
+<section class="closer" aria-labelledby="cl-h">
+<div class="wrap closer-in">
+<h2 id="cl-h">Tell us what you’re making</h2>
+<div><p class="lede">A date, a rough idea and a way to reach you is enough to start.</p><div class="acts"><a class="btn" href="contact.html">Start a project</a><a class="btn btn-line" href="tel:+2348021432016">Call +234 802 143 2016</a></div></div>
+</div>
+</section>
