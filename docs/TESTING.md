@@ -2,7 +2,7 @@
 
 Site: `cd tools && npm install && npm i --no-save playwright && npx playwright install chromium && npm test`. Database and Business Centre: `POSTGREST=/path/to/postgrest node --test supabase/tests/`, which needs Postgres 16. Tests replace every outside service, so no real entries are sent.
 
-**30 of 30 site tests and 21 of 21 database and Business Centre tests pass.** They cover:
+**31 of 31 site tests and 21 of 21 database and Business Centre tests pass.** They cover:
 
 - Every page at 1440, 1024, 768, 390 and 320px: no sideways scrolling and no console errors
 - Every page with axe, desktop and phone: no WCAG A or AA problems and no best-practice problems

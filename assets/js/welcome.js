@@ -1,6 +1,6 @@
 // The spoken welcome: once each time the site is opened.
 // Browsers block sound until someone taps or presses a key, so when that happens it waits for the first one.
-import { $, el } from './dom.js';
+import { $, el } from './dom.js?v=fc440aa1';
 const DONE = 'mb_welcomed', OFF = 'mb_welcome', WORDS = 'Welcome to Mediablast Network, Reaching Every World';
 const get = (s, k) => { try { return s.getItem(k); } catch { return null; } }, set = (s, k, v) => { try { s.setItem(k, v); } catch { /* storage is optional */ } };
 const TAPS = ['pointerup', 'keydown'];

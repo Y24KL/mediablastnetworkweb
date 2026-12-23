@@ -1,6 +1,6 @@
-import { $, el, safeUrl, youTubeId, plainDate } from './dom.js';
-import { storyUrl, isSponsored, realNews, savedPage } from './content.js';
-import { summaryOf } from './prose.js';
+import { $, el, safeUrl, youTubeId, plainDate } from './dom.js?v=fc440aa1';
+import { storyUrl, isSponsored, realNews, savedPage } from './content.js?v=fc440aa1';
+import { summaryOf } from './prose.js?v=fc440aa1';
 
 // Testimonies of Praise is watched in its own app.
 export const APP = 'https://testimoniesofpraiseapp.com/#/download', APP_GROUP = 'Testimonies of Praise';

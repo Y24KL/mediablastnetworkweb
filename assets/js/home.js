@@ -1,8 +1,8 @@
-import './film.js';
-import { $, $$, safeUrl } from './dom.js';
-import { networkContent, realTagline, realProgrammes } from './content.js';
-import { joinStories, programmeCard } from './cards.js';
-import { animate, calm, stagger, settle, EASE, OUT } from './motion.js';
+import './film.js?v=fc440aa1';
+import { $, $$, safeUrl } from './dom.js?v=fc440aa1';
+import { networkContent, realTagline, realProgrammes } from './content.js?v=fc440aa1';
+import { joinStories, programmeCard } from './cards.js?v=fc440aa1';
+import { animate, calm, stagger, settle, EASE, OUT } from './motion.js?v=fc440aa1';
 
 const pic = $('#hero-pic'), h1 = $('.hero h1');
 

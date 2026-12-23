@@ -10,6 +10,8 @@ The public address is `https://mediablastnetwork.com`, on cPanel (Namecheap). Th
 
 **Google, once.** In [Search Console](https://search.google.com/search-console) add `mediablastnetwork.com`, then under Sitemaps submit `sitemap.xml` and `stories-sitemap.php`. After publishing an important story, paste its address into URL inspection and press Request indexing.
 
+**Old copies in browsers.** The build adds a version to every script and style address (`tools/version.mjs`), so always run `node tools/build.mjs` before packaging. If a page looks half updated, the ZIP was not fully extracted.
+
 The domain needs a valid certificate (cPanel, SSL/TLS Status, AutoSSL).
 
 ## Before publishing

@@ -1,9 +1,9 @@
-import { $, $$, el, safeUrl } from './dom.js';
-import { networkContent } from './content.js';
-import { startMotion, animate, calm, settle, OUT } from './motion.js';
-import { startForms } from './forms.js';
-import { startAds } from './ads.js';
-import { startWelcome } from './welcome.js';
+import { $, $$, el, safeUrl } from './dom.js?v=fc440aa1';
+import { networkContent } from './content.js?v=fc440aa1';
+import { startMotion, animate, calm, settle, OUT } from './motion.js?v=fc440aa1';
+import { startForms } from './forms.js?v=fc440aa1';
+import { startAds } from './ads.js?v=fc440aa1';
+import { startWelcome } from './welcome.js?v=fc440aa1';
 
 function header() {
   const top = $('.top'), nav = $('#nav'), burger = $('.burger');

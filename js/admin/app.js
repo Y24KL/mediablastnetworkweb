@@ -1,11 +1,11 @@
-import { $, el, session, logout, standing, changePassword, dirty, ask } from './api.js';
-import { $$ } from '../../assets/js/dom.js';
-import { startContent } from './content.js';
-import { startViewing } from './viewing.js';
-import { startComments } from './comments.js';
-import { setupPanel } from './setup.js';
-import { paymentsMode } from './records.js';
-import * as B from './business.js';
+import { $, el, session, logout, standing, changePassword, dirty, ask } from './api.js?v=fc440aa1';
+import { $$ } from '../../assets/js/dom.js?v=fc440aa1';
+import { startContent } from './content.js?v=fc440aa1';
+import { startViewing } from './viewing.js?v=fc440aa1';
+import { startComments } from './comments.js?v=fc440aa1';
+import { setupPanel } from './setup.js?v=fc440aa1';
+import { paymentsMode } from './records.js?v=fc440aa1';
+import * as B from './business.js?v=fc440aa1';
 
 const BUSINESS = {
   enquiries: ['enquiries'], clients: ['clients'], projects: ['projects'], bookings: ['bookings'], sponsorship: ['sponsorships'], 'ad-campaigns': ['campaigns'], 'tech-portfolio': ['portfolio'],

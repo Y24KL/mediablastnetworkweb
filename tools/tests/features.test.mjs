@@ -46,7 +46,7 @@ test('one place failing still delivers the enquiry', T, async () => {
 test('contact branches into each division, and every offered service can be finished', T, async () => {
   const { page } = await k.open('contact.html', { config: {}, reducedMotion: 'reduce' });
   const bad = await page.evaluate(async () => {
-    const { FLOWS, PICS } = await import('./assets/js/flows.js'), out = [], wait = () => new Promise((r) => setTimeout(r, 4));
+    const { FLOWS, PICS } = await import(performance.getEntriesByType('resource').find((x) => /flows\.js/.test(x.name)).name), out = [], wait = () => new Promise((r) => setTimeout(r, 4));
     const f = document.querySelector('form.brief'), h = () => f.querySelector('.brief-stage h2').textContent, press = async (l, t) => { [...document.querySelectorAll(`${l} .choices button`)].find((b) => b.textContent === t).click(); await wait(); };
     const who = (n, v) => { const i = f.querySelector(`[name=${n}]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } };
     for (const [name, s] of Object.entries(FLOWS.general.services)) for (const sub of s.to ? Object.keys(FLOWS[s.to].services) : [null]) {
@@ -70,6 +70,9 @@ test('a half-finished form is kept, Back goes back a question, and links choose 
   await page.click('.room-shut'); await room.waitFor({ state: 'hidden' }); await page.click('#t2'); await page.click('#p2 a'); await until(title, /Which phones/); await page.click('.room-shut'); await room.waitFor({ state: 'hidden' }); assert.doesNotMatch(page.url(), /service=/);
   await door.locator('text=Start again').click(); await until(door, /What do you need built/); await page.reload(); await until(door, /What do you need built/);
 });
+test('every script and style carries the current version, so old copies are never mixed with new ones', T, async () => {
+  for (const u of ['index.html', 'technology.html', 'live.html', 'admin/login.html']) { const { page, context } = await k.open(u); const l = await page.evaluate(() => performance.getEntriesByType('resource').map((x) => x.name).filter((n) => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n))); assert.ok(l.length > 3, u); assert.equal(new Set(l.map((n) => new URL(n).search)).size, 1, l.join(' ')); assert.match(l[0], /\?v=[0-9a-f]{8}$/); assert.equal(new Set(l.map((n) => n.split('?')[0])).size, l.length, 'nothing loads twice'); await context.close(); }
+});
 test('the calendar takes a date and never one that has passed', T, async () => {
   const { page } = await k.open('technology.html?service=IT+consultancy#quote', { config: {} }), f = page.locator('form.brief'), next = f.locator('[type=submit]'); await next.click(); await next.click(); await until(f.locator('h2'), /live/);
   const today = await page.evaluate(() => new Date().getDate()); assert.equal(await f.locator('.cal-days button:disabled').count(), today - 1); assert.ok(await f.locator('.cal-turn').first().isDisabled());
@@ -80,7 +83,7 @@ test('the short form still works, and the services match the guided ones', T, as
   await page.click('text=Use the short form instead'); await f.locator('[type=submit]').click(); assert.match(await f.locator('.form-status').textContent(), /marked answers/); assert.equal(sent.length, 0);
   await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com'); await f.locator('[name=message]').fill('A new site'); await f.locator('select[name=service]').selectOption({ index: 1 }); await f.locator('[type=submit]').click(); await until(f.locator('.form-status'), /^Sent/);
   for (const u of ['media-production.html', 'technology.html', 'advertise.html', 'partnerships.html', 'contact.html']) {
-    const o = await k.open(u); const odd = await o.page.evaluate(async () => { const { FLOWS } = await import('./assets/js/flows.js'); return [...document.querySelectorAll('form[data-enquiry]')].flatMap((x) => { const a = [...x.querySelectorAll('select[name=service] option')].map((n) => n.value).filter(Boolean), b = Object.keys(FLOWS[x.dataset.enquiry].services); return [...a.filter((v) => !b.includes(v)), ...b.filter((v) => !a.includes(v))]; }); });
+    const o = await k.open(u); const odd = await o.page.evaluate(async () => { const { FLOWS } = await import(performance.getEntriesByType('resource').find((x) => /flows\.js/.test(x.name)).name); return [...document.querySelectorAll('form[data-enquiry]')].flatMap((x) => { const a = [...x.querySelectorAll('select[name=service] option')].map((n) => n.value).filter(Boolean), b = Object.keys(FLOWS[x.dataset.enquiry].services); return [...a.filter((v) => !b.includes(v)), ...b.filter((v) => !a.includes(v))]; }); });
     assert.deepEqual(odd, [], u); await o.context.close();
   }
 });

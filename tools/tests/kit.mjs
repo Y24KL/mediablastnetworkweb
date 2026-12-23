@@ -35,7 +35,7 @@ export async function start(opts = {}) {
       if (u.includes('youtube-nocookie.com/embed')) return r.fulfill({ contentType: 'text/html', body: '<script>onmessage=(e)=>{if(/listening/.test(e.data))parent.postMessage(JSON.stringify({info:{playerState:1}}),"*")}</script>' });
       return r.fulfill({ status: 200, contentType: 'text/html', body: '', headers: cors });
     });
-    if (config) await c.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.MB_CONFIG=${JSON.stringify({ FORMSPREE_FORM_ID: 'test', SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'x', ...config })}` }));
+    if (config) await c.route(/\/js\/config\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: `window.MB_CONFIG=${JSON.stringify({ FORMSPREE_FORM_ID: 'test', SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'x', ...config })}` }));
     await page.goto(site.url + '/' + url); await page.waitForTimeout(500);
     return { page, errors, sent, context: c };
   };
