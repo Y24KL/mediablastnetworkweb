@@ -1,5 +1,5 @@
 // Shows what the server verified. The address bar is never treated as proof of payment.
-import { $, el } from './dom.js?v=fc440aa1';
+import { $, el } from './dom.js?v=703d8a32';
 const ref = new URLSearchParams(location.search).get('reference') || '', cfg = window.MB_CONFIG || {}, again = $('#pay-again');
 const say = (title, text, retry) => { $('#pay-title').textContent = title; $('#pay-text').textContent = text; again.hidden = !retry; };
 

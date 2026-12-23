@@ -78,10 +78,9 @@ test('the calendar takes a date and never one that has passed', T, async () => {
   const today = await page.evaluate(() => new Date().getDate()); assert.equal(await f.locator('.cal-days button:disabled').count(), today - 1); assert.ok(await f.locator('.cal-turn').first().isDisabled());
   await f.locator('.cal-turn').last().click(); await f.locator('.cal-days button').nth(16).click(); await until(f.locator('h2'), /budget/); assert.match(await page.locator('.room .brief-line').first().textContent(), /on or around 17 /);
 });
-test('the short form still works, and the services match the guided ones', T, async () => {
-  const { page, sent } = await k.open('technology.html', { config: {} }), f = page.locator('form[data-enquiry]');
-  await page.click('text=Use the short form instead'); await f.locator('[type=submit]').click(); assert.match(await f.locator('.form-status').textContent(), /marked answers/); assert.equal(sent.length, 0);
-  await f.locator('[name=name]').fill('Test Person'); await f.locator('[name=email]').fill('test@example.com'); await f.locator('[name=message]').fill('A new site'); await f.locator('select[name=service]').selectOption({ index: 1 }); await f.locator('[type=submit]').click(); await until(f.locator('.form-status'), /^Sent/);
+test('the basic form shows only where scripts do not run, and its services match', T, async () => {
+  const off = await k.open('technology.html', { javaScriptEnabled: false }); assert.ok(await off.page.locator('form[data-enquiry]').isVisible()); await off.context.close();
+  const { page } = await k.open('technology.html'); assert.ok(await page.locator('form[data-enquiry]').isHidden()); assert.equal(await page.locator('text=/short form/i').count(), 0);
   for (const u of ['media-production.html', 'technology.html', 'advertise.html', 'partnerships.html', 'contact.html']) {
     const o = await k.open(u); const odd = await o.page.evaluate(async () => { const { FLOWS } = await import(performance.getEntriesByType('resource').find((x) => /flows\.js/.test(x.name)).name); return [...document.querySelectorAll('form[data-enquiry]')].flatMap((x) => { const a = [...x.querySelectorAll('select[name=service] option')].map((n) => n.value).filter(Boolean), b = Object.keys(FLOWS[x.dataset.enquiry].services); return [...a.filter((v) => !b.includes(v)), ...b.filter((v) => !a.includes(v))]; }); });
     assert.deepEqual(odd, [], u); await o.context.close();

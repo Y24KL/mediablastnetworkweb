@@ -37,7 +37,7 @@ Entering uses `cubic-bezier(.23,1,.32,1)`. Keyboard use never animates. Text and
 
 ## Guided forms, comments and voice
 
-Enquiry forms start with one question in the page. Answering it opens a full-screen room: one question at a time, a picture that changes with the answers, seats that fill for crowd sizes, a calendar to tap, and the visitor's brief writing itself. Single answers move on by themselves, and the browser's Back button goes back one question. Every question can be skipped except how to reply. Answers are kept on the visitor's device for a week, and a short form is always one press away. The spoken welcome plays once per visit, never over other sound, and can be turned off in the footer. Browsers hold sound back until the first tap, so it often plays then.
+Enquiry forms start with one question in the page. Answering it opens a full-screen room: one question at a time, a picture that changes with the answers, seats that fill for crowd sizes, a calendar to tap, and the visitor's brief writing itself. Single answers move on by themselves, and the browser's Back button goes back one question. Every question can be skipped except how to reply. Answers are kept on the visitor's device for a week. The spoken welcome plays once per visit, never over other sound, and can be turned off in the footer. Browsers hold sound back until the first tap, so it often plays then.
 
 ## Avoid
 

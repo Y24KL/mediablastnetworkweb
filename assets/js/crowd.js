@@ -1,5 +1,5 @@
 // A room that fills as people answer "how many?". Decoration only: the answer itself is a button.
-import { calm } from './motion.js?v=fc440aa1';
+import { calm } from './motion.js?v=703d8a32';
 const SEATS = { 'Under 100': 70, '100 to 300': 240, '300 to 1,000': 640, 'More than 1,000': 1500 };
 export function crowd(canvas) {
   const c = canvas.getContext('2d'); let shown = 0, want = 0, raf = 0;

@@ -1,6 +1,6 @@
 // Sign-in, requests, uploads and small shared pieces of the admin.
 // Every request carries the signed-in person's own token. The rules in supabase/setup.sql decide what it may do.
-import { $, el } from '../../assets/js/dom.js?v=fc440aa1';
+import { $, el } from '../../assets/js/dom.js?v=703d8a32';
 export const cfg = window.MB_CONFIG || {};
 const KEY = 'mb_admin', EARLY = 60_000;
 try { localStorage.removeItem('mb_admin_token'); } catch { /* from the previous version */ }

@@ -1,7 +1,7 @@
 // Story lists. Stories built into the page are joined by the ones published in the Business Centre, newest first.
-import { $, el } from './dom.js?v=fc440aa1';
-import { networkContent } from './content.js?v=fc440aa1';
-import { joinStories, categoryOf } from './cards.js?v=fc440aa1';
+import { $, el } from './dom.js?v=703d8a32';
+import { networkContent } from './content.js?v=703d8a32';
+import { joinStories, categoryOf } from './cards.js?v=703d8a32';
 const grid = $('#blogGrid'), q = $('#blogSearch'), count = $('#news-count'), section = grid.dataset.section || '';
 const entry = ({ node, more }) => ({ node, text: `${node.textContent} ${more}`.toLowerCase() }), built = [...grid.children];
 let all = built.map((node) => entry({ node, more: '' }));

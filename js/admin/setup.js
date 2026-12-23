@@ -1,5 +1,5 @@
 // Shown until the database setup has been run: what to press, in order, with the script ready to paste.
-import { el, cfg } from './api.js?v=fc440aa1';
+import { el, cfg } from './api.js?v=703d8a32';
 export function setupPanel() {
   const ref = new URL(cfg.SUPABASE_URL).hostname.split('.')[0], dash = `https://supabase.com/dashboard/project/${ref}`;
   const email = el('input', { type: 'email', id: 'setup-email', autocomplete: 'email' }), said = el('p', { class: 'say', role: 'status' }), hand = el('textarea', { rows: 6, readonly: true, hidden: true, 'aria-label': 'Setup script' });

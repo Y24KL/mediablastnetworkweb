@@ -8,7 +8,7 @@ Site: `cd tools && npm install && npm i --no-save playwright && npx playwright i
 - Every page with axe, desktop and phone: no WCAG A or AA problems and no best-practice problems
 - Links, anchors and images; titles and descriptions
 - Desktop menu by mouse and keyboard, phone menu, focus return
-- Guided forms: accessibility and fit at three sizes, the calendar, the Back button, every service in every division, mistakes, sending to both places, one or both places failing, kept drafts, the short form
+- Guided forms: accessibility and fit at three sizes, the calendar, the Back button, every service in every division, mistakes, sending to both places, one or both places failing, kept drafts, the basic form without scripts
 - Live comments: posting, refused links, closed, hostile text shown as text
 - Episodes: all 200 listed, filters, search, added ones first
 - Spoken welcome: once per visit, never over a video, off switch

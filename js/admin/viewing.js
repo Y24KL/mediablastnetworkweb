@@ -1,6 +1,6 @@
 // Live viewer numbers. Browsers, group sizes and people are kept apart on purpose.
-import { el, when } from './api.js?v=fc440aa1';
-import { biz } from './records.js?v=fc440aa1';
+import { el, when } from './api.js?v=703d8a32';
+import { biz } from './records.js?v=703d8a32';
 const ACTIVE = 45_000;
 export function startViewing(root) {
   const box = el('div', {}), stamp = el('span', { class: 'hint' });

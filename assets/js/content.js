@@ -1,5 +1,5 @@
 // Website content from the database. Pages keep their built-in content if it is slow, down or not set up.
-import { rpc } from './db.js?v=fc440aa1';
+import { rpc } from './db.js?v=703d8a32';
 const KEY = 'mb-site', FRESH = 60_000;
 let pending = null;
 export function networkContent() {

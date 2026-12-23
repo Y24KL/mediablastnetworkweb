@@ -1,10 +1,10 @@
 // Every enquiry form opens into a room of its own: one question at a time, a picture that follows the
-// answers, and a plain-English brief that writes itself. The plain form stays in the page for people
-// without JavaScript, or who prefer it.
-import { $, $$, el, icon } from './dom.js?v=fc440aa1';
-import { animate, calm, EASE, OUT } from './motion.js?v=fc440aa1';
-import { FLOWS, BUDGETS, PICS, LATER } from './flows.js?v=fc440aa1';
-import { crowd } from './crowd.js?v=fc440aa1';
+// answers, and a plain-English brief that writes itself. The plain form stays in the page only for
+// browsers where scripts do not run.
+import { $, $$, el, icon } from './dom.js?v=703d8a32';
+import { animate, calm, EASE, OUT } from './motion.js?v=703d8a32';
+import { FLOWS, BUDGETS, PICS, LATER } from './flows.js?v=703d8a32';
+import { crowd } from './crowd.js?v=703d8a32';
 const WEEK = 6048e5, CALL = '+234 802 143 2016';
 const read = (s, k) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
 const write = (s, k, v) => { try { if (v == null) s.removeItem(k); else s.setItem(k, JSON.stringify(v)); } catch { /* storage is optional */ } };
@@ -223,18 +223,15 @@ export function guide(form, send) {
 
   /* ---------- The door: the first question, in the page ---------- */
   const door = el('div', { class: 'door dark' }), doorView = screen();
-  const plain = () => el('button', { class: 'link', type: 'button', text: 'Use the short form instead', onclick: () => { swap(false); $('input:not([type=hidden]):not([name=_gotcha])', form).focus(); } });
   const again = () => el('button', { class: 'link', type: 'button', text: 'Start again', onclick: () => { a = blank(); at = 0; before = new Set(); keep(); drawDoor(); $('button', door).focus(); } });
-  const guided = el('button', { class: 'link brief-swap', type: 'button', text: 'Answer step by step instead', onclick: () => { swap(true); $('button', door).focus(); } });
-  const swap = (on) => { door.hidden = !on; form.hidden = on; guided.hidden = on; };
   function drawDoor() {
     const halfway = a.service && !sent; say(); doorView.show(picture()); shut.textContent = 'Save and close'; room.classList.remove('is-sent');
     const all = FLOWS[type].services, begin = (o) => { pickService(o); enter(1); };
     door.replaceChildren(doorView.box, el('div', { class: 'door-in' }, ...(halfway
       ? [el('h3', { text: 'Carry on where you stopped' }), doorLine, el('div', { class: 'form-foot' }, el('button', { class: 'btn', type: 'button', text: 'Carry on', onclick: () => enter(Math.max(1, at)) }), again())]
-      : [el('h3', { text: sent ? 'Need anything else?' : FLOWS[type].ask }), choices(Object.keys(all), '', begin, (o) => doorView.show(all[o].pic))]), el('div', { class: 'brief-more' }, plain())));
+      : [el('h3', { text: sent ? 'Need anything else?' : FLOWS[type].ask }), choices(Object.keys(all), '', begin, (o) => doorView.show(all[o].pic))])));
   }
-  form.after(door, guided); document.body.append(room); drawDoor(); swap(true);
+  form.after(door); form.hidden = true; document.body.append(room); drawDoor();
   // Coming back later, start at the first question that has no answer.
   if (a.service) { const l = steps(), open = { sub: a.sub, date: a.date || a.soon, place: a.place, budget: a.budget, words: a.words }; at = Math.max(1, l.findIndex((s, i) => i && !(open[s] || a.answers[s]))); }
   return { choose(want) {
@@ -243,5 +240,5 @@ export function guide(form, send) {
     if (!s) return false;
     if (a.service !== s || (sub && a.sub !== sub)) { a = { ...blank(), service: s, sub, words: a.words }; at = sub ? 2 : 1; keep(); }
     drawDoor(); return true;
-  }, open() { swap(true); enter(Math.max(1, at)); }, box: door };
+  }, open() { enter(Math.max(1, at)); }, box: door };
 }
