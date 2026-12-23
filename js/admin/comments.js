@@ -1,5 +1,5 @@
 // Comments from the live page: approve, hide or delete.
-import { el, call, ask, status, sayer, when } from './api.js?v=fc440aa1';
+import { el, call, ask, status, sayer, when } from './api.js?v=703d8a32';
 const REST = '/rest/v1/live_comments', KINDS = ['Waiting', 'Shown', 'Hidden'];
 export function startComments(root) {
   const st = status(), say = sayer(st), box = el('div', { class: 'rows' }); let kind = 'Waiting', run = 0;

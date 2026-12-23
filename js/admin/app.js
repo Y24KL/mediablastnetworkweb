@@ -1,11 +1,11 @@
-import { $, el, session, logout, standing, changePassword, dirty, ask } from './api.js?v=fc440aa1';
-import { $$ } from '../../assets/js/dom.js?v=fc440aa1';
-import { startContent } from './content.js?v=fc440aa1';
-import { startViewing } from './viewing.js?v=fc440aa1';
-import { startComments } from './comments.js?v=fc440aa1';
-import { setupPanel } from './setup.js?v=fc440aa1';
-import { paymentsMode } from './records.js?v=fc440aa1';
-import * as B from './business.js?v=fc440aa1';
+import { $, el, session, logout, standing, changePassword, dirty, ask } from './api.js?v=703d8a32';
+import { $$ } from '../../assets/js/dom.js?v=703d8a32';
+import { startContent } from './content.js?v=703d8a32';
+import { startViewing } from './viewing.js?v=703d8a32';
+import { startComments } from './comments.js?v=703d8a32';
+import { setupPanel } from './setup.js?v=703d8a32';
+import { paymentsMode } from './records.js?v=703d8a32';
+import * as B from './business.js?v=703d8a32';
 
 const BUSINESS = {
   enquiries: ['enquiries'], clients: ['clients'], projects: ['projects'], bookings: ['bookings'], sponsorship: ['sponsorships'], 'ad-campaigns': ['campaigns'], 'tech-portfolio': ['portfolio'],

@@ -1,5 +1,5 @@
 // Live viewer sessions (Supabase). Never blocks playback: every call may fail quietly.
-import { rpc } from './db.js?v=fc440aa1';
+import { rpc } from './db.js?v=703d8a32';
 let viewer = null, timer = 0, joined = false, args = null;
 async function join() {
   const session = await rpc('get_or_create_stream_session', { p_title: args.title || 'Live Stream' });

@@ -1,6 +1,6 @@
 // The home and Specials openings: our own film from YouTube, silent and looping over the still picture.
-import { $, el } from './dom.js?v=fc440aa1';
-import { calm } from './motion.js?v=fc440aa1';
+import { $, el } from './dom.js?v=703d8a32';
+import { calm } from './motion.js?v=703d8a32';
 const pic = $('[data-film]'), btn = $('#hero-pause'), id = pic?.dataset.film, HOME = 'https://www.youtube-nocookie.com';
 // The part of the 1280 by 720 film inside its decorative frame and above its captions.
 const LOOP = [1.5, 24.5]; // seconds: arrivals, the congregation and the interview, before the title cards

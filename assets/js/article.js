@@ -1,9 +1,9 @@
 // One story. Either written in the Business Centre (?id=), or built into the site as its own page (data-page), where a saved edit replaces the text.
-import { $, el, safeUrl, plainDate } from './dom.js?v=fc440aa1';
-import { networkContent, realNews, isSponsored, savedPage } from './content.js?v=fc440aa1';
-import { joinStories, categoryOf } from './cards.js?v=fc440aa1';
-import { blocks, summaryOf } from './prose.js?v=fc440aa1';
-import { scroll, animate } from './motion.js?v=fc440aa1';
+import { $, el, safeUrl, plainDate } from './dom.js?v=703d8a32';
+import { networkContent, realNews, isSponsored, savedPage } from './content.js?v=703d8a32';
+import { joinStories, categoryOf } from './cards.js?v=703d8a32';
+import { blocks, summaryOf } from './prose.js?v=703d8a32';
+import { scroll, animate } from './motion.js?v=703d8a32';
 const id = new URLSearchParams(location.search).get('id'), page = $('#story').dataset.page, body = $('#story-body'), title = $('#story-title');
 const SECTION = { Nigeria: 'nigeria-news.html', World: 'world-news.html', Ministry: 'ministry-news.html' };
 const ready = body.children.length > 0; // the words are already in the page

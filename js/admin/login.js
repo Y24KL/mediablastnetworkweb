@@ -1,5 +1,5 @@
-import { $, cfg, session, signIn, standing } from './api.js?v=fc440aa1';
-import { setupPanel } from './setup.js?v=fc440aa1';
+import { $, cfg, session, signIn, standing } from './api.js?v=703d8a32';
+import { setupPanel } from './setup.js?v=703d8a32';
 if (session()) location.replace('dashboard.html');
 const form = $('#loginForm'), box = $('#loginStatus'), btn = $('button', form), setup = $('#setup');
 const say = (t) => { box.textContent = t; box.classList.toggle('is-bad', !!t); };

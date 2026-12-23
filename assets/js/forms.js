@@ -1,6 +1,6 @@
-import { rpc } from './db.js?v=fc440aa1';
-import { guide } from './brief.js?v=fc440aa1';
-import { $, $$ } from './dom.js?v=fc440aa1';
+import { rpc } from './db.js?v=703d8a32';
+import { guide } from './brief.js?v=703d8a32';
+import { $, $$ } from './dom.js?v=703d8a32';
 const cfg = () => window.MB_CONFIG || {};
 const messages = { name: 'Enter your name.', email: 'Enter an email address, like you@example.com.', service: 'Choose one from the list.', message: 'Tell us a little about what you need.' };
 

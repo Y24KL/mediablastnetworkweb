@@ -1,8 +1,8 @@
-import { $, el, safeUrl, youTubeId } from './dom.js?v=fc440aa1';
-import { networkContent } from './content.js?v=fc440aa1';
-import { trackJoin } from './viewers.js?v=fc440aa1';
-import { animate, calm, EASE } from './motion.js?v=fc440aa1';
-import './comments.js?v=fc440aa1';
+import { $, el, safeUrl, youTubeId } from './dom.js?v=703d8a32';
+import { networkContent } from './content.js?v=703d8a32';
+import { trackJoin } from './viewers.js?v=703d8a32';
+import { animate, calm, EASE } from './motion.js?v=703d8a32';
+import './comments.js?v=703d8a32';
 
 const screen = $('#media-container'), gate = $('#live-gate'), note = $('#gate-note');
 const nameBox = $('#viewer-name'), count = $('#viewer-count'), status = $('#live-status'), statusText = $('#live-status-text');
@@ -58,7 +58,7 @@ async function playHls(url) {
   video.addEventListener('playing', () => { wait.remove(); retry = 0; });
   video.addEventListener('waiting', () => { if (!wait.isConnected) screen.append(wait); });
   const fail = () => problem('The stream stopped', 'The signal may be down or your connection may have dropped.');
-  const { default: Hls } = await import('../vendor/hls.js?v=fc440aa1');
+  const { default: Hls } = await import('../vendor/hls.js?v=703d8a32');
   if (!video.isConnected) return;
   if (Hls.isSupported()) {
     hls = new Hls({ capLevelToPlayerSize: true, backBufferLength: 60 });

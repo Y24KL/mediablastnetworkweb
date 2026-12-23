@@ -1,6 +1,6 @@
 // Paid placements. A slot stays hidden unless a real, active campaign is assigned to it.
-import { $$, el, safeUrl } from './dom.js?v=fc440aa1';
-import { rpc } from './db.js?v=fc440aa1';
+import { $$, el, safeUrl } from './dom.js?v=703d8a32';
+import { rpc } from './db.js?v=703d8a32';
 export async function startAds() {
   const slots = $$('[data-ad-slot]');
   if (!slots.length) return;
