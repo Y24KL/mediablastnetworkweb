@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test, { before, after } from 'node:test'; import assert from 'node:assert/strict'; import { start, PAGES, AXE } from './kit.mjs';
 let k; before(async () => { k = await start(); }); after(() => k.stop());
 const url = (p) => p === 'article.html' ? 'article.html?id=901' : p;
@@ -12,6 +13,17 @@ test('no page scrolls sideways at any supported width, and none logs an error', 
   assert.deepEqual(bad, []);
 });
 
+test('the open form has no accessibility problems and fits every size', async () => {
+  await Promise.all([[1440, 900], [390, 844], [320, 568]].map(async ([width, height]) => {
+    const { page, context } = await k.open('contact.html?service=Church+event', { width, height, reducedMotion: 'reduce' }), next = page.locator('form.brief [type=submit]'); await page.evaluate(readFileSync(AXE, 'utf8'));
+    for (let i = 0; i < 12; i++) {
+      const v = await page.evaluate(() => axe.run('.room', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message || '')).join(' | ')}`)));
+      const h = await page.locator('form.brief h2').textContent(); assert.deepEqual(v, [], `${width} ${h}`); assert.ok(await page.evaluate(() => { const m = document.querySelector('.room-main'); return m.scrollWidth <= m.clientWidth; }), `${width} ${h} is too wide`);
+      if (/reply/.test(h)) break; const name = page.locator('form.brief [name=name]'); if (await name.count()) await name.fill('Ada'); await next.click(); await page.waitForTimeout(30);
+    }
+    assert.match(await page.locator('form.brief h2').textContent(), /reply/); await context.close();
+  }));
+});
 test('axe finds no accessibility problems on desktop or phone', async () => {
   const bad = [];
   await Promise.all(PAGES.flatMap((p) => [1440, 390].map(async (w) => {

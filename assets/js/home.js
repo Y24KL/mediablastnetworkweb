@@ -1,3 +1,4 @@
+import './film.js';
 import { $, $$, safeUrl } from './dom.js';
 import { networkContent, realTagline, realProgrammes } from './content.js';
 import { joinStories, programmeCard } from './cards.js';
@@ -15,24 +16,8 @@ if (!calm.matches) {
   const th = Math.min(h * 0.5, 190), tw = th * 0.62, x = w * 0.52, y = (h - th) / 2;
   const tri = `polygon(${x}px ${y}px, ${x + tw}px ${y + th / 2}px, ${x + tw}px ${y + th / 2}px, ${x}px ${y + th}px)`;
   settle(animate(pic, { clipPath: [tri, tri, end] }, { duration: 1.35, times: [0, 0.18, 1], ease: EASE }), pic, 'clip-path');
-  animate(pic.querySelector('picture'), { transform: ['scale(1.12)', 'scale(1)'] }, { duration: 1.8, ease: EASE });
+  animate(pic.querySelector('img'), { transform: ['scale(1.12)', 'scale(1)'] }, { duration: 1.8, ease: EASE });
   if (lines) animate($$('.ln > span', h1), { transform: ['translateY(105%)', 'translateY(0%)'] }, { duration: 1, ease: EASE, delay: stagger(0.09, { startDelay: 0.25 }) });
-}
-
-// Footage loads after everything else, and never on phones, data saver or reduced motion.
-const v = $('#hero-video'), pause = $('#hero-pause');
-const lean = calm.matches || matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
-if (!lean) {
-  const begin = () => setTimeout(() => {
-    v.src = v.dataset.src;
-    v.play().then(() => { v.classList.add('is-on'); pause.hidden = false; }).catch(() => {});
-  }, 1400);
-  if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true });
-  let chosen = false;
-  pause.addEventListener('click', () => { chosen = !v.paused; if (v.paused) v.play(); else v.pause(); });
-  v.addEventListener('pause', () => { pause.dataset.paused = ''; pause.setAttribute('aria-label', 'Play background video'); });
-  v.addEventListener('play', () => { delete pause.dataset.paused; pause.setAttribute('aria-label', 'Pause background video'); });
-  new IntersectionObserver(([e]) => { if (!v.src || chosen) return; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(pic);
 }
 
 // Source switcher
