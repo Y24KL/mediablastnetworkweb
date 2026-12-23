@@ -65,7 +65,7 @@ export function startForms() {
     wire(f);
     if (f.dataset.enquiry) try { guides.push(guide(f, sendEnquiry)); } catch (e) { console.error(e); f.hidden = false; }
   }
-  preselect(new URLSearchParams(location.search));
+  preselect(new URLSearchParams(location.search))?.open();
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="?service="]');
     if (!a || e.metaKey || e.ctrlKey) return;
@@ -74,7 +74,7 @@ export function startForms() {
     e.preventDefault();
     history.pushState(null, '', u);
     const g = preselect(u.searchParams, target);
-    target.scrollIntoView();
-    if (g && !g.box.hidden) g.focus(); else $('input:not([type=hidden]):not([name=_gotcha])', target)?.focus({ preventScroll: true });
+    if (g) return g.open();
+    target.scrollIntoView(); $('input:not([type=hidden]):not([name=_gotcha])', target)?.focus({ preventScroll: true });
   });
 }

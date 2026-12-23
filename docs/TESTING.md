@@ -2,18 +2,18 @@
 
 Site: `cd tools && npm install && npm i --no-save playwright && npx playwright install chromium && npm test`. Database and Business Centre: `POSTGREST=/path/to/postgrest node --test supabase/tests/`, which needs Postgres 16. Tests replace every outside service, so no real entries are sent.
 
-**28 of 28 site tests and 21 of 21 database and Business Centre tests pass.** They cover:
+**30 of 30 site tests and 21 of 21 database and Business Centre tests pass.** They cover:
 
 - Every page at 1440, 1024, 768, 390 and 320px: no sideways scrolling and no console errors
 - Every page with axe, desktop and phone: no WCAG A or AA problems and no best-practice problems
 - Links, anchors and images; titles and descriptions
 - Desktop menu by mouse and keyboard, phone menu, focus return
-- Guided forms: every service in every division, mistakes, sending to both places, one or both places failing, kept drafts, the short form
+- Guided forms: accessibility and fit at three sizes, the calendar, the Back button, every service in every division, mistakes, sending to both places, one or both places failing, kept drafts, the short form
 - Live comments: posting, refused links, closed, hostile text shown as text
 - Episodes: all 200 listed, filters, search, added ones first
 - Spoken welcome: once per visit, never over a video, off switch
 - Stories: sections, search, headings, lists, safe links, and `story.php` and its sitemap on a real PHP server
-- Testimonies of Praise opens its app, and the Specials film plays, pauses and respects reduced motion
+- Testimonies of Praise opens its app, and the home and Specials film plays, pauses and respects reduced motion
 - Content service offline, video dialog, reduced motion, payment status page
 - Database rules: what visitors, other accounts and the admin can and cannot do, payments verified and repeated safely
 - Business Centre in a real browser on a local copy of the database: sign-in, setup steps, every section, enquiries, episodes, editing the built-in stories, comments, expired logins

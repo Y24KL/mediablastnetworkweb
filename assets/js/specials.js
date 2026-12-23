@@ -2,7 +2,7 @@
 import { $, $$, el } from './dom.js';
 import { networkContent, realEpisodes } from './content.js';
 import { episodeCard, APP_GROUP } from './cards.js';
-import './specials-hero.js';
+import './film.js';
 import { animate, calm, stagger, OUT } from './motion.js';
 const grid = $('#eps'), bar = $('#ep-filters'), box = $('#ep-q'), count = $('#ep-count'), more = $('#ep-more'), app = $('#ep-app');
 const STEP = 24, slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-'), flat = (s) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '');

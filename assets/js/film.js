@@ -1,11 +1,12 @@
-// The Specials opening: our own film from YouTube, silent and looping over the still picture.
+// The home and Specials openings: our own film from YouTube, silent and looping over the still picture.
 import { $, el } from './dom.js';
 import { calm } from './motion.js';
-const pic = $('.split-pic[data-film]'), btn = $('#hero-pause'), id = pic?.dataset.film, HOME = 'https://www.youtube-nocookie.com';
-// The part of the 1280 by 720 film inside its decorative frame. The still is the same crop.
-const CROP = { x: 190, y: 62, w: 1025, h: 578 };
-let frame = null, playing = false, chosen = false, timer;
-const tell = (func) => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), HOME);
+const pic = $('[data-film]'), btn = $('#hero-pause'), id = pic?.dataset.film, HOME = 'https://www.youtube-nocookie.com';
+// The part of the 1280 by 720 film inside its decorative frame and above its captions.
+const LOOP = [1.5, 24.5]; // seconds: arrivals, the congregation and the interview, before the title cards
+const CROP = { x: 190, y: 62, w: 1025, h: 438 };
+let frame = null, playing = false, chosen = false, timer, stall;
+const tell = (func, args = []) => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), HOME);
 function fit() {
   if (!frame) return;
   const { width: W, height: H } = pic.getBoundingClientRect(), s = Math.max(W / CROP.w, H / CROP.h);
@@ -26,7 +27,11 @@ function load() {
 if (pic) {
   addEventListener('message', (e) => {
     if (e.origin !== HOME || e.source !== frame?.contentWindow) return;
-    let s; try { s = JSON.parse(e.data).info?.playerState; } catch { return; }
+    let info; try { info = JSON.parse(e.data).info; } catch { return; }
+    const s = info?.playerState;
+    if (info?.currentTime > LOOP[1]) tell('seekTo', [LOOP[0], true]);
+    // If the film stops to load, the still picture comes back until it moves again.
+    if (s != null) { clearTimeout(stall); if (s === 3 && playing) stall = setTimeout(() => show(false), 1200); }
     if (s === 1 && !playing) show(true); else if (s === 2 && playing) show(false);
   });
   btn.hidden = false; btn.dataset.paused = ''; btn.setAttribute('aria-label', 'Play background video');
