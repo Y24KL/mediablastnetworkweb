@@ -1,10 +1,10 @@
 // Every enquiry form opens into a room of its own: one question at a time, a picture that follows the
 // answers, and a plain-English brief that writes itself. The plain form stays in the page for people
 // without JavaScript, or who prefer it.
-import { $, $$, el, icon } from './dom.js';
-import { animate, calm, EASE, OUT } from './motion.js';
-import { FLOWS, BUDGETS, PICS, LATER } from './flows.js';
-import { crowd } from './crowd.js';
+import { $, $$, el, icon } from './dom.js?v=fc440aa1';
+import { animate, calm, EASE, OUT } from './motion.js?v=fc440aa1';
+import { FLOWS, BUDGETS, PICS, LATER } from './flows.js?v=fc440aa1';
+import { crowd } from './crowd.js?v=fc440aa1';
 const WEEK = 6048e5, CALL = '+234 802 143 2016';
 const read = (s, k) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
 const write = (s, k, v) => { try { if (v == null) s.removeItem(k); else s.setItem(k, JSON.stringify(v)); } catch { /* storage is optional */ } };

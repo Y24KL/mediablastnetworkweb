@@ -1,6 +1,6 @@
 // The site's whole motion vocabulary lives here (see docs/DESIGN.md, Motion).
-import { $, $$ } from './dom.js';
-import { animate, inView, scroll, stagger } from '../vendor/motion.js';
+import { $, $$ } from './dom.js?v=fc440aa1';
+import { animate, inView, scroll, stagger } from '../vendor/motion.js?v=fc440aa1';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const EASE = [0.16, 1, 0.3, 1];

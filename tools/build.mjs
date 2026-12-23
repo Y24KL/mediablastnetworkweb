@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enquiryForm } from './forms.mjs';
 import * as lists from './lists.mjs';
+import { mark, stamp } from './version.mjs';
 import { blocks } from '../assets/js/prose.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -81,6 +82,7 @@ const pages = (await readdir(path.join(root, 'src/pages'))).filter((f) => f.ends
 let stale = 0;
 
 async function emit(file, content) {
+  if (/\.html$/.test(file)) content = mark(content);
   const p = path.join(root, file);
   const old = existsSync(p) ? await readFile(p, 'utf8') : '';
   if (old === content) return;
@@ -134,4 +136,5 @@ await emit('robots.txt', `User-agent: *\nDisallow: /admin/\n\nSitemap: ${SITE}/s
 await emit('admin/setup.txt', await read('supabase/setup.sql'));
 // The Business Centre lists these, so the built-in stories can be edited there.
 await emit('data/stories.json', JSON.stringify(data.stories.map(({ file, title, summary, category, author, published, image, alt, body }) => ({ page: file, title, summary, category, author, published, body, ...(image ? { alt, imageUrl: `assets/img/${image}-${Math.max(...sizesOf[image])}.webp` } : {}) })), null, 1) + '\n');
+if (await stamp(emit)) console.log('new version stamp');
 if (stale) process.exit(1);

@@ -1,9 +1,9 @@
 // Enquiries, clients, projects, money and advertising. Lists and forms are
 // built from schema.js, which also checks the answers.
-import { $, el, status, sayer, imageField, ask, dirty, track, when, naira } from './api.js';
-import { safeUrl } from '../../assets/js/dom.js';
-import { biz, paymentsMode } from './records.js';
-import { ENTITIES, PIPELINE } from './schema.js';
+import { $, el, status, sayer, imageField, ask, dirty, track, when, naira } from './api.js?v=fc440aa1';
+import { safeUrl } from '../../assets/js/dom.js?v=fc440aa1';
+import { biz, paymentsMode } from './records.js?v=fc440aa1';
+import { ENTITIES, PIPELINE } from './schema.js?v=fc440aa1';
 const S = { entities: ENTITIES, pipeline: PIPELINE, payments: 'off' }; let names = new Map(), id = 0;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (s) => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s;

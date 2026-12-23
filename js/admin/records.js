@@ -1,6 +1,6 @@
 // Business records: reads, writes, summaries and the timeline. business.js asks for "/clients/ID" and so on.
-import { call, rpc, session } from './api.js';
-import { ENTITIES, PIPELINE, validate } from './schema.js';
+import { call, rpc, session } from './api.js?v=fc440aa1';
+import { ENTITIES, PIPELINE, validate } from './schema.js?v=fc440aa1';
 const DAY_MS = 864e5, UUID = /^[0-9a-f-]{36}$/i, WANT = { Prefer: 'return=representation' };
 const today = () => new Date(Date.now() + 36e5).toISOString().slice(0, 10); // Lagos, UTC+1 all year
 const fail = (text, errors) => Object.assign(new Error(text), { errors });

@@ -1,6 +1,6 @@
 // Website content: the pages, live TV, programmes, news, episodes and comment settings.
-import { $, el, call, status, sayer, imageField, ask, dirty, track } from './api.js';
-import { realNews, realProgrammes, realEpisodes } from '../../assets/js/content.js';
+import { $, el, call, status, sayer, imageField, ask, dirty, track } from './api.js?v=fc440aa1';
+import { realNews, realProgrammes, realEpisodes } from '../../assets/js/content.js?v=fc440aa1';
 
 const T = (name, label, more = {}) => ({ name, label, ...more });
 const FORMS = [

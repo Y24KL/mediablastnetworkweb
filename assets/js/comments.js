@@ -1,6 +1,6 @@
 // Live comments beside the player. Names and messages are only ever added as text.
-import { $, el } from './dom.js';
-import { rpc } from './db.js';
+import { $, el } from './dom.js?v=fc440aa1';
+import { rpc } from './db.js?v=fc440aa1';
 const EVERY = 8000;
 const box = $('#talk'), list = $('#talk-list'), form = $('#talk-form'), says = $('#talk-status'), fresh = $('#talk-new');
 const store = (k, v, area) => { try { if (v === undefined) return area.getItem(k); area.setItem(k, v); } catch { /* storage is optional */ } return null; };

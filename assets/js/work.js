@@ -1,6 +1,6 @@
-import { $, $$, el, safeUrl, youTubeId } from './dom.js';
-import { rpc } from './db.js';
-import { animate, calm, EASE } from './motion.js';
+import { $, $$, el, safeUrl, youTubeId } from './dom.js?v=fc440aa1';
+import { rpc } from './db.js?v=fc440aa1';
+import { animate, calm, EASE } from './motion.js?v=fc440aa1';
 const btns = $$('#work-filters button'); let now = 'all';
 const show = () => $$('.case').forEach((c) => { c.hidden = now !== 'all' && c.dataset.type !== now; });
 function pick(f) {
